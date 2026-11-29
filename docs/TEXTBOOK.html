@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bare metal from zero · FRDM-MCXN236 student textbook</title>
+<style>
+:root{--ink:#182b30;--muted:#4b6165;--paper:#fff;--pale:#f1f6f5;--line:#cad8d7;--teal:#006957;--navy:#102c32;--amber:#b8660b;--red:#b03a2e;--blue:#3b62b8;--mono:ui-monospace,Consolas,"Liberation Mono",monospace;--sans:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:1rem;scroll-behavior:smooth}
+body{margin:0;font:1.02rem/1.72 var(--sans);color:var(--ink);background:var(--paper)}
+a{color:var(--teal);text-underline-offset:3px}
+.top{background:var(--navy);color:#fff;padding:2.6rem clamp(1rem,5vw,4rem) 2.2rem}
+.top .eyebrow{font:700 .8rem/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#92e1c4}
+.top h1{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.05;margin:.6rem 0 1rem;letter-spacing:-.03em}
+.top p{max-width:70ch;color:#cfe0df;margin:.4rem 0}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1340px;margin:auto}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:1.4rem 1rem 2rem;border-right:1px solid var(--line);font-size:.88rem;line-height:1.45;background:var(--pale)}
+nav.toc b{display:block;font:700 .75rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 .6rem}
+nav.toc ol{padding-left:1.2rem;margin:0}nav.toc li{margin:.35rem 0}nav.toc a{color:var(--ink);text-decoration:none}nav.toc a:hover{color:var(--teal);text-decoration:underline}
+main{padding:1.5rem clamp(1rem,4vw,3.5rem) 5rem;max-width:960px;min-width:0}
+h2{font-size:clamp(1.7rem,3vw,2.3rem);line-height:1.15;letter-spacing:-.03em;margin:3.6rem 0 .8rem;padding-top:1.2rem;border-top:3px solid var(--teal)}
+h2 .num{font:700 .9rem var(--mono);color:var(--teal);display:block;letter-spacing:.06em}
+h3{font-size:1.28rem;margin:2.2rem 0 .5rem;letter-spacing:-.01em}
+h4{font-size:1.05rem;margin:1.6rem 0 .3rem}
+p{margin:.6rem 0 1rem}
+li{margin-bottom:.35rem}
+pre{background:#0f2529;color:#e3efed;padding:1rem 1.1rem;border-radius:6px;overflow:auto;font:.84rem/1.55 var(--mono);margin:1rem 0}
+code{font-family:var(--mono);font-size:.9em;background:#e7f0ee;padding:.05em .32em;border-radius:3px;overflow-wrap:anywhere}
+pre code{background:none;padding:0;color:inherit;font-size:inherit;overflow-wrap:normal}
+pre .c{color:#8fb3ad}pre .k{color:#f2c879}pre .p{color:#9fd8ff}
+.box{border-left:5px solid;padding:.75rem 1.1rem;margin:1.3rem 0;border-radius:0 7px 7px 0}
+.box>b:first-child{display:block;font:700 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.25rem}
+.analogy{border-color:var(--blue);background:#eef3fd}.analogy>b:first-child{color:var(--blue)}
+.note{border-color:var(--teal);background:#eaf5f1}.note>b:first-child{color:var(--teal)}
+.warn{border-color:var(--red);background:#fcefed}.warn>b:first-child{color:var(--red)}
+.try{border-color:var(--amber);background:#fdf5e8}.try>b:first-child{color:var(--amber)}
+table{border-collapse:collapse;width:100%;margin:1rem 0 1.4rem;font-size:.92rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--pale)}td code{white-space:nowrap}
+figure{margin:1.6rem 0;padding:1rem;border:1px solid var(--line);border-radius:8px;background:#fbfdfc}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.6rem}
+svg text{font-family:"Segoe UI",system-ui,sans-serif}
+details{border:1px solid var(--line);border-radius:6px;padding:.55rem .95rem;margin:.6rem 0;background:#fff}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:.4rem}
+.lines{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:6px;margin:1rem 0;overflow:hidden}
+.lines>pre{margin:0;border-radius:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.lines>div{padding:.8rem 1rem;font-size:.93rem;border-bottom:1px solid var(--line)}
+.lines>pre{border-bottom:1px solid #26444a}
+.kbd{font-family:var(--mono);background:#fff;border:1px solid #9fb3b1;border-bottom-width:2px;border-radius:4px;padding:0 .35em;font-size:.85em}
+.pill{display:inline-block;font:700 .72rem/1.6 var(--mono);padding:0 .5em;border-radius:3px;background:var(--teal);color:#fff;vertical-align:middle}
+.pill.win{background:var(--blue)}.pill.lin{background:var(--amber)}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps>li{counter-increment:s;position:relative;padding-left:2.6rem;margin-bottom:1rem}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:.1rem;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--teal);color:#fff;font:700 .9rem/1.8rem var(--mono);text-align:center}
+.foot{margin-top:4rem;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+@media(max-width:920px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}.lines{grid-template-columns:1fr}}
+@media print{nav.toc{display:none}.layout{display:block}pre{white-space:pre-wrap}details{border:0}details>*{display:block}h2{break-before:page}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="eyebrow">FRDM-MCXN236 · Cortex-M33 · No SDK · Student textbook</div>
+  <h1>Bare metal from zero</h1>
+  <p>This book explains the whole project to someone who has never programmed a microcontroller. It starts with what a chip is and what an Arm processor does. Then it covers installing every tool, creating the folder, and writing each file in order, line by line. It also explains how the compiler and linker turn text into bytes, how a debugger reaches inside a running chip, and what you would change for a different microcontroller.</p>
+  <p>The companion lab manual, <a href="TUTORIAL.html" style="color:#92e1c4">From reset to RGB</a>, is the hands-on bench sheet. Read this book first and use the manual in the lab.</p>
+</header>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <b>Contents</b>
+  <ol start="0">
+    <li><a href="#how">How to read this book</a></li>
+    <li><a href="#mcu">What is a microcontroller?</a></li>
+    <li><a href="#numbers">Bits, hex, masks and pointers</a></li>
+    <li><a href="#arm">The Arm architecture</a></li>
+    <li><a href="#board">The FRDM-MCXN236 board</a></li>
+    <li><a href="#install">Installing every tool</a></li>
+    <li><a href="#design">Designing the project folder</a></li>
+    <li><a href="#toolchain">How the build environment works</a></li>
+    <li><a href="#linker">The linker: when and why</a></li>
+    <li><a href="#files">Every file, line by line</a></li>
+    <li><a href="#reset">Power-on to blinking: the timeline</a></li>
+    <li><a href="#outputs">Reading the build outputs</a></li>
+    <li><a href="#debug">Flashing and debugging</a></li>
+    <li><a href="#port">Porting to another MCU</a></li>
+    <li><a href="#grow">Adding the next drivers</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Check yourself</a></li>
+  </ol>
+</nav>
+<main id="top">
+
+<!-- ===================================================== 0 -->
+<h2 id="how"><span class="num">Chapter 0</span>How to read this book</h2>
+<p>You do not need any embedded experience. You need a computer, the FRDM-MCXN236 board, a USB cable and patience. Every new word is explained the first time it appears and collected again in the <a href="#glossary">glossary</a>.</p>
+<p>The chapters follow the order in which an engineer actually thinks about a new board:</p>
+<ol>
+  <li><b>Understand the hardware</b> (chapters 1–4). What is inside the chip, what language its processor speaks and what is on the board.</li>
+  <li><b>Prepare the workstation</b> (chapter 5). Install a compiler that produces code for Arm, Python, and a debugger.</li>
+  <li><b>Plan and write the project</b> (chapters 6–9). Create the folders, then write the files in the order they are needed.</li>
+  <li><b>Build, flash, debug</b> (chapters 10–12). Watch the image come alive on the board.</li>
+  <li><b>Grow</b> (chapters 13–14). Change the chip, or add new drivers.</li>
+</ol>
+<p>The book uses four kinds of boxes:</p>
+<div class="box analogy"><b>Analogy</b>An everyday comparison to build intuition. It is not the full technical truth.</div>
+<div class="box note"><b>Note</b>An important detail you will need later.</div>
+<div class="box warn"><b>Careful</b>Something that can waste hours or damage a setup if done wrong.</div>
+<div class="box try"><b>Try it</b>A small action you can do right now to see the idea for yourself.</div>
+<p>Commands marked <span class="pill win">Windows</span> are for PowerShell; commands marked <span class="pill lin">Linux</span> are for a Linux or macOS terminal. Unmarked commands work on both.</p>
+<div class="box note"><b>Where the numbers come from</b>Addresses and sizes in this book (for example <code>Reset_Handler</code> at <code>0x400</code>) come from the real build of this project with Arm GCC 10.3.1. A different compiler version may move functions by a few bytes. The method for finding the real values is always shown, so you can check your own build.</div>
+
+<!-- ===================================================== 1 -->
+<h2 id="mcu"><span class="num">Chapter 1</span>What is a microcontroller?</h2>
+<p>A <b>microcontroller</b> (MCU) is a complete small computer on one chip. Your laptop has separate chips for the processor, the memory and the storage. A microcontroller has all of them inside a single package a few millimetres wide, plus many <b>peripherals</b>: hardware blocks that talk to the outside world.</p>
+
+<figure>
+<svg viewBox="0 0 860 400" role="img" aria-label="Block diagram of a microcontroller">
+  <rect x="10" y="10" width="840" height="380" rx="14" fill="#f1f6f5" stroke="#006957" stroke-width="2"/>
+  <text x="30" y="40" font-size="17" font-weight="700" fill="#006957">MCXN236 chip (simplified)</text>
+  <rect x="40" y="65" width="230" height="140" rx="8" fill="#102c32"/>
+  <text x="155" y="95" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">Cortex-M33 CPU core</text>
+  <text x="155" y="120" font-size="13" fill="#cfe0df" text-anchor="middle">registers R0–R15</text>
+  <text x="155" y="140" font-size="13" fill="#cfe0df" text-anchor="middle">NVIC (interrupt controller)</text>
+  <text x="155" y="160" font-size="13" fill="#cfe0df" text-anchor="middle">SysTick timer · SCB</text>
+  <text x="155" y="180" font-size="13" fill="#cfe0df" text-anchor="middle">debug unit (SWD)</text>
+  <rect x="300" y="65" width="40" height="300" rx="6" fill="#e4aa57"/>
+  <text x="320" y="215" font-size="14" fill="#102c32" text-anchor="middle" transform="rotate(-90 320 215)" font-weight="700">bus matrix (AHB)</text>
+  <line x1="270" y1="135" x2="300" y2="135" stroke="#102c32" stroke-width="3"/>
+  <rect x="370" y="65" width="200" height="60" rx="6" fill="#fff" stroke="#102c32"/>
+  <text x="470" y="92" font-size="14" text-anchor="middle" font-weight="700">Flash 1 MiB</text>
+  <text x="470" y="112" font-size="12" text-anchor="middle">program, survives power off</text>
+  <rect x="370" y="140" width="200" height="60" rx="6" fill="#fff" stroke="#102c32"/>
+  <text x="470" y="167" font-size="14" text-anchor="middle" font-weight="700">SRAM 224 KiB (+96 KiB)</text>
+  <text x="470" y="187" font-size="12" text-anchor="middle">variables + stack, lost at power off</text>
+  <rect x="370" y="215" width="200" height="60" rx="6" fill="#fff" stroke="#102c32"/>
+  <text x="470" y="242" font-size="14" text-anchor="middle" font-weight="700">Boot ROM (NXP)</text>
+  <text x="470" y="262" font-size="12" text-anchor="middle">runs first after reset</text>
+  <rect x="600" y="65" width="230" height="300" rx="6" fill="#fff" stroke="#102c32"/>
+  <text x="715" y="90" font-size="14" text-anchor="middle" font-weight="700">Peripherals</text>
+  <text x="620" y="118" font-size="13">SYSCON – clock gates, resets</text>
+  <text x="620" y="142" font-size="13">SCG – clock sources</text>
+  <text x="620" y="166" font-size="13">PORT0–5 – pin function</text>
+  <text x="620" y="190" font-size="13">GPIO0–5 – pin high/low</text>
+  <text x="620" y="214" font-size="13">LP_FLEXCOMM – UART/I²C/SPI</text>
+  <text x="620" y="238" font-size="13">CTIMER – timers / PWM</text>
+  <text x="620" y="262" font-size="13">ADC, DMA, USB, …</text>
+  <line x1="340" y1="95" x2="370" y2="95" stroke="#102c32" stroke-width="2"/>
+  <line x1="340" y1="170" x2="370" y2="170" stroke="#102c32" stroke-width="2"/>
+  <line x1="340" y1="245" x2="370" y2="245" stroke="#102c32" stroke-width="2"/>
+  <line x1="340" y1="330" x2="600" y2="330" stroke="#102c32" stroke-width="2"/>
+  <text x="470" y="322" font-size="12" text-anchor="middle">peripheral bus (APB/AHB)</text>
+  <rect x="40" y="235" width="230" height="130" rx="8" fill="#fff" stroke="#102c32" stroke-dasharray="5 4"/>
+  <text x="155" y="262" font-size="14" text-anchor="middle" font-weight="700">Clock (heartbeat)</text>
+  <text x="155" y="286" font-size="12.5" text-anchor="middle">FRO12M / SIRC = 12 MHz</text>
+  <text x="155" y="306" font-size="12.5" text-anchor="middle">12 million ticks per second</text>
+  <text x="155" y="326" font-size="12.5" text-anchor="middle">every block needs one</text>
+</svg>
+<figcaption>Figure 1.1. Inside the chip. The CPU reaches every other block through the bus by reading and writing addresses.</figcaption>
+</figure>
+
+<h3>The five parts you must know</h3>
+<table>
+<tr><th>Part</th><th>What it does</th><th>Where it appears in our code</th></tr>
+<tr><td><b>CPU core</b></td><td>Fetches instructions from memory and executes them, one after another, millions of times per second.</td><td>Everything. <code>-mcpu=cortex-m33</code> in the build tells the compiler which CPU it is.</td></tr>
+<tr><td><b>Flash</b></td><td>Non-volatile memory: keeps its content without power. Our program lives here.</td><td><code>FLASH</code> region in the linker script, address <code>0x00000000</code>.</td></tr>
+<tr><td><b>SRAM</b></td><td>Fast working memory for variables and the stack. Empty (random) at power-on.</td><td><code>RAM</code> region, address <code>0x20000000</code>.</td></tr>
+<tr><td><b>Clock</b></td><td>An oscillator that ticks at a fixed rate. Each tick moves the CPU and peripherals one step forward.</td><td><code>system.c</code> selects the 12 MHz FRO12M.</td></tr>
+<tr><td><b>Peripherals</b></td><td>Hardware helpers: GPIO drives pins, timers count, UART sends text, and so on.</td><td><code>led.c</code> uses PORT4 and GPIO4; <code>systick.c</code> uses SysTick.</td></tr>
+</table>
+
+<div class="box analogy"><b>Analogy</b>Think of the chip as a small office building. The CPU is the only worker who can read instructions. Flash is a bookshelf of printed instructions that survives the night. SRAM is a whiteboard that is wiped every night. The peripherals are machines in other rooms, each with a panel of switches. The worker can only flip switches by walking to a room number (an <b>address</b>). The clock is the metronome that sets how fast everyone moves.</div>
+
+<h3>What "bare metal" means</h3>
+<p>On a PC, an operating system (Windows, Linux) starts your program, gives it memory, and handles the hardware. <b>Bare metal</b> means there is <i>nothing</i> underneath your code. After reset the chip jumps to your first instruction, and from then on <b>you</b> are responsible for everything:</p>
+<ul>
+  <li>where the stack is,</li>
+  <li>giving variables their starting values,</li>
+  <li>turning on the clock to each peripheral before using it,</li>
+  <li>what happens when an interrupt or a crash occurs.</li>
+</ul>
+<p>Vendors such as NXP supply an <b>SDK</b> (software development kit) that does these things for you. This project deliberately does not use it, so you can see every step. We still <i>read</i> NXP's SDK files as references, to get the correct addresses and the correct order of operations. Chapter 6 explains how.</p>
+
+<!-- ===================================================== 2 -->
+<h2 id="numbers"><span class="num">Chapter 2</span>Bits, hex, masks and pointers</h2>
+<p>Hardware is controlled by setting individual bits inside 32-bit numbers. You must be comfortable with this before reading the code.</p>
+
+<h3>Bits, bytes and words</h3>
+<ul>
+  <li>A <b>bit</b> is 0 or 1.</li>
+  <li>A <b>byte</b> is 8 bits (values 0–255).</li>
+  <li>A <b>word</b> on Cortex-M is 32 bits = 4 bytes. Every register in this project is one word.</li>
+</ul>
+<p>Bits in a word are numbered from <b>bit 0</b> (rightmost, worth 1) to <b>bit 31</b> (leftmost, worth 2³¹).</p>
+
+<h3>Hexadecimal</h3>
+<p>Writing 32 binary digits is error-prone, so engineers use <b>hexadecimal</b> (base 16). One hex digit is exactly 4 bits, so a 32-bit word is exactly 8 hex digits. In C and assembly, hex numbers start with <code>0x</code>.</p>
+<table>
+<tr><th>Hex</th><th>Binary</th><th>Decimal</th><th></th><th>Hex</th><th>Binary</th><th>Decimal</th></tr>
+<tr><td>0</td><td>0000</td><td>0</td><td></td><td>8</td><td>1000</td><td>8</td></tr>
+<tr><td>1</td><td>0001</td><td>1</td><td></td><td>9</td><td>1001</td><td>9</td></tr>
+<tr><td>2</td><td>0010</td><td>2</td><td></td><td>A</td><td>1010</td><td>10</td></tr>
+<tr><td>3</td><td>0011</td><td>3</td><td></td><td>B</td><td>1011</td><td>11</td></tr>
+<tr><td>4</td><td>0100</td><td>4</td><td></td><td>C</td><td>1100</td><td>12</td></tr>
+<tr><td>5</td><td>0101</td><td>5</td><td></td><td>D</td><td>1101</td><td>13</td></tr>
+<tr><td>6</td><td>0110</td><td>6</td><td></td><td>E</td><td>1110</td><td>14</td></tr>
+<tr><td>7</td><td>0111</td><td>7</td><td></td><td>F</td><td>1111</td><td>15</td></tr>
+</table>
+<p>Example from our project: the LED pins are 17, 18 and 19. A word with only those three bits set is:</p>
+<pre><code>bit:   31..20  19 18 17  16..0
+value:  0...0   1  1  1   0...0   = 0x000E0000</code></pre>
+<p>Group the binary in fours from the right: bits 19–16 are <code>1110</code> = <code>E</code>, all others are 0. So <code>LED_ALL = 0x000E0000</code>. You will see exactly this number (<code>#917504</code> in decimal) in the disassembly of <code>led_write</code> later.</p>
+
+<h3>The four bit operations</h3>
+<p>C has operators that act on every bit at once. Every driver uses these four patterns:</p>
+<table>
+<tr><th>Goal</th><th>C code</th><th>Meaning</th></tr>
+<tr><td>Make a mask for bit <i>n</i></td><td><code>1U &lt;&lt; n</code></td><td>Shift a 1 left by <i>n</i> places. Our macro <code>BIT(n)</code> does this.</td></tr>
+<tr><td>Set bits (make them 1)</td><td><code>reg |= mask;</code></td><td>OR: a bit becomes 1 if it was 1 <i>or</i> the mask has 1. Others unchanged.</td></tr>
+<tr><td>Clear bits (make them 0)</td><td><code>reg &amp;= ~mask;</code></td><td><code>~</code> flips the mask; AND keeps only bits where the flipped mask has 1.</td></tr>
+<tr><td>Test bits</td><td><code>if (reg &amp; mask)</code></td><td>Result is non-zero if any masked bit is 1.</td></tr>
+<tr><td>Write a multi-bit field</td><td><code>reg = (reg &amp; ~FIELD_MASK) | NEW_VALUE;</code></td><td>Clear the field first, then OR in the new value. This is a <b>read-modify-write</b>.</td></tr>
+</table>
+<p>Example from <code>system.c</code>: the clock-source field <b>SCS</b> occupies bits 27–24 of register <code>SCG_RCCR</code>. Its mask is <code>0xF &lt;&lt; 24 = 0x0F000000</code>. To select source number 2 (SIRC):</p>
+<pre><code>SCG_RCCR = (SCG_RCCR &amp; ~SCG_SCS_MASK) | SCG_SCS_SIRC;   <span class="c">/* SCG_SCS_SIRC = 2 &lt;&lt; 24 */</span></code></pre>
+
+<h3>Little-endian byte order</h3>
+<p>Memory is a long row of bytes, each with its own address. A 32-bit word occupies four consecutive addresses. Arm Cortex-M stores the <b>least significant byte first</b> (at the lowest address). This is called <b>little-endian</b>.</p>
+<p>The very first four bytes of our binary file are <code>00 80 03 20</code>. Read them backwards and you get the word <code>0x20038000</code>, the initial stack pointer. If you ever look at a hex dump and the numbers look "reversed", this is why.</p>
+
+<h3>Addresses and pointers: how C touches hardware</h3>
+<p>Every peripheral register has a fixed address. For example, GPIO4's "set output" register is at <code>0x4009E044</code>. In C we access it through a <b>pointer</b>, a variable that holds an address:</p>
+<pre><code><span class="k">#define</span> REG32(address) (*(<span class="k">volatile</span> uint32_t *)(uintptr_t)(address))
+
+REG32(0x4009E044) = 0x000E0000;   <span class="c">/* store 0x000E0000 at address 0x4009E044 */</span></code></pre>
+<p>Read the macro from the inside out:</p>
+<ol>
+  <li><code>(uintptr_t)(address)</code>: treat the number as an integer the size of an address.</li>
+  <li><code>(volatile uint32_t *)</code>: "this is the address of a 32-bit unsigned value that is <b>volatile</b>".</li>
+  <li><code>*( … )</code>: <b>dereference</b>, meaning "the thing stored at that address". Assigning to it writes memory; reading it reads memory.</li>
+</ol>
+<div class="box warn"><b>Why <code>volatile</code> is essential</b>The compiler optimises code by assuming memory only changes when your program writes to it. Hardware registers break that rule: a status bit can change on its own, and writing the same value twice can mean "do the action twice". <code>volatile</code> tells the compiler: "perform every read and write exactly as written, in order, never skip or merge them." Forget it and your wait loops become infinite or your writes disappear. The variable <code>g_milliseconds</code> is also <code>volatile</code>, because the interrupt handler changes it behind <code>main</code>'s back.</div>
+
+<h3>Fixed-size integer types</h3>
+<p>Plain <code>int</code> can be 16, 32 or 64 bits depending on the machine. Hardware registers have an exact size, so we use <code>&lt;stdint.h&gt;</code> types: <code>uint32_t</code> = exactly 32 bits, unsigned. <code>UINT32_C(12000000)</code> writes a constant of that type. The <code>U</code> suffix in <code>18U</code> makes a literal unsigned. With <code>-Wconversion</code> turned on, the compiler warns when you mix signed and unsigned by accident.</p>
+<div class="box note"><b>Note</b><code>&lt;stdint.h&gt;</code> is one of the few headers available even with <code>-ffreestanding</code> and no C library. It contains only type definitions, no code.</div>
+
+<!-- ===================================================== 3 -->
+<h2 id="arm"><span class="num">Chapter 3</span>The Arm architecture</h2>
+
+<h3>Arm, NXP, and the four layers</h3>
+<p>Arm Ltd. does not manufacture chips. It designs processor <i>blueprints</i> and licenses them to companies such as NXP, ST, Microchip and Raspberry Pi. Those companies add their own memory and peripherals and manufacture the chip. So four layers stack on top of each other:</p>
+<table>
+<tr><th>Layer</th><th>Our case</th><th>Who defines it</th><th>Where you read about it</th></tr>
+<tr><td><b>Architecture</b>: the rulebook. Instructions, registers, exception model, memory map.</td><td><b>Armv8-M Mainline</b></td><td>Arm</td><td>Armv8-M Architecture Reference Manual</td></tr>
+<tr><td><b>Processor (core)</b>: one design that obeys the rulebook, with options.</td><td><b>Cortex-M33</b> (with FPU, DSP, MPU, TrustZone options)</td><td>Arm</td><td>Cortex-M33 Technical Reference Manual, Devices Generic User Guide</td></tr>
+<tr><td><b>Device (MCU)</b>: a core plus flash, RAM, clocks, peripherals, boot ROM.</td><td><b>NXP MCXN236</b> (MCXN236VDF package)</td><td>NXP</td><td>MCX N23x Reference Manual, datasheet, <code>MCXN236.h</code></td></tr>
+<tr><td><b>Board</b>: the chip plus LEDs, buttons, connectors and a debug probe.</td><td><b>FRDM-MCXN236</b></td><td>NXP</td><td>Board user manual and schematic, SDK <code>board.h</code></td></tr>
+</table>
+<p>This layering matters: <b>everything defined by the architecture and core is the same on every Cortex-M33</b> (the stack pointer, vector table format, SysTick, NVIC). Everything defined by the device is NXP-specific (GPIO4 addresses, clock gates, the boot header). Chapter 13 relies on this split to tell you what changes when you change chip.</p>
+
+<h3>Profiles: A, R and M</h3>
+<p>Arm has three families of processors:</p>
+<ul>
+  <li><b>A-profile</b> (Application), e.g. Cortex-A72: runs Linux or Android, has an MMU for virtual memory, boots through exception levels EL3→EL1. If you did a Cortex-A72/QEMU lab, that was A-profile with the <code>aarch64-none-elf</code> toolchain.</li>
+  <li><b>R-profile</b> (Real-time): car braking, hard-disk controllers.</li>
+  <li><b>M-profile</b> (Microcontroller), e.g. Cortex-M0+, M3, M4, M7, M33, M55: small, fast interrupt response, no MMU, designed so that almost everything, even interrupt handlers, can be written in C.</li>
+</ul>
+<p>Key M-profile simplifications compared with A-profile:</p>
+<table>
+<tr><th>Topic</th><th>A-profile (e.g. Cortex-A72)</th><th>M-profile (Cortex-M33)</th></tr>
+<tr><td>Instruction set</td><td>A64 (64-bit) or A32/T32</td><td><b>Thumb only</b> (T32: 16- and 32-bit instructions)</td></tr>
+<tr><td>Vector table</td><td>Contains <i>instructions</i>; base in VBAR</td><td>Contains <i>addresses</i> of handlers; base in VTOR</td></tr>
+<tr><td>Starting stack pointer</td><td>Set by your code</td><td>Loaded by <b>hardware</b> from vector table word 0</td></tr>
+<tr><td>Saving registers on interrupt</td><td>Your assembly code saves them</td><td><b>Hardware</b> pushes 8 registers automatically</td></tr>
+<tr><td>Memory map</td><td>Defined by the SoC, behind an MMU</td><td>Fixed architectural regions (below)</td></tr>
+</table>
+
+<h3>The registers of the CPU</h3>
+<p>A <b>register</b> is a tiny storage slot inside the CPU itself. Arithmetic only happens on registers. The Cortex-M33 has these core registers:</p>
+<table>
+<tr><th>Register</th><th>Name</th><th>Purpose</th></tr>
+<tr><td><code>R0–R3</code></td><td>Argument / scratch</td><td>Function arguments and the return value (R0). May be destroyed by any call.</td></tr>
+<tr><td><code>R4–R11</code></td><td>Variable</td><td>A function must restore these if it uses them.</td></tr>
+<tr><td><code>R12</code></td><td>IP</td><td>Scratch.</td></tr>
+<tr><td><code>R13</code> = <code>SP</code></td><td>Stack pointer</td><td>Points at the top of the stack. There are two banked copies: <b>MSP</b> (main, used after reset and in handlers) and <b>PSP</b> (process, used by an RTOS). We only use MSP.</td></tr>
+<tr><td><code>R14</code> = <code>LR</code></td><td>Link register</td><td>Holds the return address after a <code>bl</code> (call). Holds a special <b>EXC_RETURN</b> value inside an exception handler.</td></tr>
+<tr><td><code>R15</code> = <code>PC</code></td><td>Program counter</td><td>Address of the instruction being executed.</td></tr>
+<tr><td><code>xPSR</code></td><td>Program status</td><td>Flags N, Z, C, V from comparisons (APSR), the current exception number (<b>IPSR</b>), and the Thumb bit (EPSR).</td></tr>
+<tr><td><code>PRIMASK</code></td><td>Interrupt mask</td><td>When 1, all ordinary interrupts are blocked. <code>cpsid i</code> sets it, <code>cpsie i</code> clears it.</td></tr>
+<tr><td><code>MSPLIM</code></td><td>Stack limit (new in Armv8-M)</td><td>If MSP goes below this address, the CPU faults instead of silently corrupting memory. We set it to <code>__StackLimit</code>.</td></tr>
+<tr><td><code>CONTROL</code>, <code>BASEPRI</code>, <code>FAULTMASK</code></td><td>Advanced</td><td>Privilege, stack selection, priority masking. Not used in this lesson.</td></tr>
+</table>
+
+<h3>The calling convention (AAPCS)</h3>
+<p>Assembly and C must agree on how functions are called. Arm's <b>Procedure Call Standard (AAPCS)</b> says: the first four arguments go in R0–R3, the result comes back in R0, and the stack must be 8-byte aligned at function boundaries. That is why:</p>
+<ul>
+  <li>our startup can call C with a plain <code>bl system_init</code>: there are no arguments to pass;</li>
+  <li>in <code>led_write(uint32_t on_mask)</code>, the disassembly starts with <code>and.w r0, r0, #0xE0000</code>: <code>on_mask</code> arrived in <code>r0</code>;</li>
+  <li>the initial stack <code>0x20038000</code> must be a multiple of 8, and the linker script checks this.</li>
+</ul>
+
+<h3>Load/store architecture: the CPU never "just writes a variable"</h3>
+<p>Arm is a <b>load/store</b> architecture. Instructions that do arithmetic only use registers. Memory is touched only by <b>LDR</b> (load register from memory) and <b>STR</b> (store register to memory). So this one line of C:</p>
+<pre><code>GPIO4_PSOR = LED_ALL &amp; ~on_mask;</code></pre>
+<p>compiles to (taken from our real <code>build/frdm_mcxn236_rgb.lst</code>):</p>
+<pre><code>mvns   r3, r0                 <span class="c">; r3 = ~on_mask</span>
+and.w  r3, r3, #0xE0000       <span class="c">; r3 = r3 &amp; LED_ALL</span>
+ldr    r2, [pc, #8]           <span class="c">; r2 = 0x4009E000 (GPIO4 base), stored after the function</span>
+str    r3, [r2, #68]          <span class="c">; store r3 at r2 + 68  (68 = 0x44 = PSOR offset)</span></code></pre>
+<p>That <code>str</code> travels over the bus to GPIO4. GPIO4 sees a write at its offset <code>0x44</code> and drives the matching pins high. This is <b>memory-mapped I/O</b>: peripherals are controlled exactly like memory.</p>
+
+<h3>Thumb instructions and the "odd address" rule</h3>
+<p>Cortex-M only executes the <b>Thumb</b> instruction set. Historically, Arm cores could switch between Arm and Thumb modes, and bit 0 of a branch address chose the mode: 1 = Thumb. M-profile kept the rule: <b>every code address stored in the vector table, or used in a <code>bx</code>, must have bit 0 set.</b> The function itself still starts at an even address.</p>
+<p>That is why the reset vector in our binary is <code>0x401</code>, but <code>Reset_Handler</code> actually starts at <code>0x400</code>. If bit 0 were 0, the CPU would try to enter the (unsupported) Arm state and immediately fault. The assembler sets the bit for you when a symbol is marked <code>.thumb_func</code> or <code>.type …, %function</code>. Our <code>verify_image.py</code> double-checks it for all 172 vectors.</p>
+
+<h3>The Armv8-M memory map</h3>
+<p>The architecture divides the 4 GiB address space (<code>0x00000000</code>–<code>0xFFFFFFFF</code>) into fixed regions. Each chip vendor puts its real memories and peripherals inside those regions.</p>
+<figure>
+<svg viewBox="0 0 860 470" role="img" aria-label="Memory map">
+  <g font-size="13">
+  <rect x="200" y="20" width="250" height="60" fill="#102c32"/><text x="325" y="47" fill="#fff" text-anchor="middle" font-weight="700">System / PPB</text><text x="325" y="66" fill="#cfe0df" text-anchor="middle">SysTick, NVIC, SCB, debug</text>
+  <text x="190" y="25" text-anchor="end" font-family="monospace">0xFFFFFFFF</text><text x="190" y="84" text-anchor="end" font-family="monospace">0xE0000000</text>
+  <rect x="200" y="80" width="250" height="90" fill="#dfe7e6"/><text x="325" y="130" text-anchor="middle">External RAM / devices (unused)</text>
+  <text x="190" y="174" text-anchor="end" font-family="monospace">0x60000000</text>
+  <rect x="200" y="170" width="250" height="90" fill="#e4aa57"/><text x="325" y="208" text-anchor="middle" font-weight="700">Peripherals</text><text x="325" y="228" text-anchor="middle">SYSCON, SCG, PORT4, GPIO4 …</text>
+  <text x="190" y="264" text-anchor="end" font-family="monospace">0x40000000</text>
+  <rect x="200" y="260" width="250" height="90" fill="#92e1c4"/><text x="325" y="298" text-anchor="middle" font-weight="700">SRAM region</text><text x="325" y="318" text-anchor="middle">data SRAM 224 KiB at 0x20000000</text>
+  <text x="190" y="354" text-anchor="end" font-family="monospace">0x20000000</text>
+  <rect x="200" y="350" width="250" height="100" fill="#cfe0f5"/><text x="325" y="388" text-anchor="middle" font-weight="700">Code region</text><text x="325" y="408" text-anchor="middle">flash 1 MiB at 0x00000000</text><text x="325" y="426" text-anchor="middle">SRAMX 96 KiB at 0x04000000</text>
+  <text x="190" y="454" text-anchor="end" font-family="monospace">0x00000000</text>
+  <g font-family="monospace" font-size="12.5">
+  <text x="480" y="40">0xE000E010  SysTick CTRL</text>
+  <text x="480" y="58">0xE000E180  NVIC ICER0</text>
+  <text x="480" y="76">0xE000ED08  SCB VTOR</text>
+  <text x="480" y="200">0x4011A000  PORT4</text>
+  <text x="480" y="218">0x4009E000  GPIO4</text>
+  <text x="480" y="236">0x40044000  SCG</text>
+  <text x="480" y="254">0x40000000  SYSCON</text>
+  <text x="480" y="290">0x20038000  initial stack (top)</text>
+  <text x="480" y="308">0x20037000  stack limit</text>
+  <text x="480" y="326">0x20000000  .data, then .bss</text>
+  <text x="480" y="396">0x00000400  code (.text)</text>
+  <text x="480" y="414">0x00000000  vector table</text>
+  </g></g>
+</svg>
+<figcaption>Figure 3.1. The Armv8-M regions (left) with the real MCXN236 addresses this project uses (right). Not to scale.</figcaption>
+</figure>
+
+<h3>Exceptions, interrupts and the vector table</h3>
+<p>An <b>exception</b> is any event that makes the CPU stop what it is doing and run a special function called a <b>handler</b>. Reset is an exception. A crash (fault) is an exception. A peripheral asking for attention (an <b>interrupt</b>, IRQ) is an exception. Each has a number:</p>
+<table>
+<tr><th>Number</th><th>Name</th><th>Vector table offset</th><th>Cause</th></tr>
+<tr><td>—</td><td>Initial SP value</td><td><code>0x00</code></td><td>Not an exception: the stack pointer loaded at reset</td></tr>
+<tr><td>1</td><td>Reset</td><td><code>0x04</code></td><td>Power-on, reset button, software reset</td></tr>
+<tr><td>2</td><td>NMI</td><td><code>0x08</code></td><td>Non-maskable interrupt</td></tr>
+<tr><td>3</td><td>HardFault</td><td><code>0x0C</code></td><td>Serious error, or an escalated fault</td></tr>
+<tr><td>4–7</td><td>MemManage, BusFault, UsageFault, SecureFault</td><td><code>0x10</code>–<code>0x1C</code></td><td>Specific faults</td></tr>
+<tr><td>8–10</td><td>Reserved by Arm</td><td><code>0x20</code>–<code>0x28</code></td><td><b>NXP stores its image header here</b> (chapter 9)</td></tr>
+<tr><td>11</td><td>SVCall</td><td><code>0x2C</code></td><td><code>svc</code> instruction (used by an OS)</td></tr>
+<tr><td>12</td><td>DebugMonitor</td><td><code>0x30</code></td><td>Debug events</td></tr>
+<tr><td>13</td><td>Reserved</td><td><code>0x34</code></td><td>NXP: image load address</td></tr>
+<tr><td>14</td><td>PendSV</td><td><code>0x38</code></td><td>Software-triggered (used by an RTOS)</td></tr>
+<tr><td>15</td><td>SysTick</td><td><code>0x3C</code></td><td>The core timer reached zero: <b>our 1 ms tick</b></td></tr>
+<tr><td>16 + <i>n</i></td><td>IRQ <i>n</i></td><td><code>0x40 + 4n</code></td><td>Peripheral interrupts. MCXN236 has IRQ 0–155, so the table has 16 + 156 = <b>172</b> words.</td></tr>
+</table>
+<p>The <b>vector table</b> is just an array of 32-bit addresses in memory. When exception number <i>k</i> happens, the CPU reads the word at <code>VTOR + 4·k</code> and jumps there. <b>VTOR</b> (Vector Table Offset Register, at <code>0xE000ED08</code>) holds the table's address. Ours is at flash address 0.</p>
+
+<h4>What the hardware does on an exception</h4>
+<figure>
+<svg viewBox="0 0 860 260" role="img" aria-label="Exception stack frame">
+  <g font-size="13">
+  <text x="20" y="28" font-weight="700">The CPU pushes 8 words onto the current stack (MSP), automatically:</text>
+  <g font-family="monospace">
+  <rect x="40" y="45" width="150" height="24" fill="#fff" stroke="#102c32"/><text x="115" y="62" text-anchor="middle">xPSR</text>
+  <rect x="40" y="69" width="150" height="24" fill="#fff" stroke="#102c32"/><text x="115" y="86" text-anchor="middle">PC (return addr)</text>
+  <rect x="40" y="93" width="150" height="24" fill="#fff" stroke="#102c32"/><text x="115" y="110" text-anchor="middle">LR</text>
+  <rect x="40" y="117" width="150" height="24" fill="#fff" stroke="#102c32"/><text x="115" y="134" text-anchor="middle">R12</text>
+  <rect x="40" y="141" width="150" height="24" fill="#fff" stroke="#102c32"/><text x="115" y="158" text-anchor="middle">R3</text>
+  <rect x="40" y="165" width="150" height="24" fill="#fff" stroke="#102c32"/><text x="115" y="182" text-anchor="middle">R2</text>
+  <rect x="40" y="189" width="150" height="24" fill="#fff" stroke="#102c32"/><text x="115" y="206" text-anchor="middle">R1</text>
+  <rect x="40" y="213" width="150" height="24" fill="#92e1c4" stroke="#102c32"/><text x="115" y="230" text-anchor="middle">R0  ← new SP</text>
+  </g>
+  <text x="220" y="70">1. Finish (or abandon) the current instruction.</text>
+  <text x="220" y="98">2. Push R0–R3, R12, LR, PC, xPSR: exactly the registers C code may destroy.</text>
+  <text x="220" y="126">3. Read the handler address from VTOR + 4 × exception number.</text>
+  <text x="220" y="154">4. Put a magic EXC_RETURN value (0xFFFFFFxx) into LR; IPSR = exception number.</text>
+  <text x="220" y="182">5. Run the handler, an ordinary C function such as SysTick_Handler().</text>
+  <text x="220" y="210">6. Handler returns (bx lr with EXC_RETURN) → hardware pops the 8 words</text>
+  <text x="240" y="230">and the interrupted code continues as if nothing happened.</text>
+  </g>
+</svg>
+<figcaption>Figure 3.2. Exception entry and return on Cortex-M. Because the hardware saves exactly the registers a C function may clobber, handlers need no assembly glue.</figcaption>
+</figure>
+
+<h3>Core peripherals that every Cortex-M33 has</h3>
+<p>These live in the <b>Private Peripheral Bus</b> (PPB) at <code>0xE000_0000</code>. They are part of the Arm core, not NXP's design, so their addresses are identical on every Cortex-M33 chip:</p>
+<ul>
+  <li><b>SysTick</b> (<code>0xE000E010</code>): a 24-bit counter that counts down from a <i>reload</i> value to 0 at the CPU clock rate, then raises exception 15 and reloads. We make it fire every 1 ms.</li>
+  <li><b>NVIC</b>, the Nested Vectored Interrupt Controller (<code>0xE000E100</code>…): enables, disables and prioritises the 156 peripheral IRQs. <code>ICER</code> = Interrupt Clear-Enable, <code>ICPR</code> = Interrupt Clear-Pending.</li>
+  <li><b>SCB</b>, the System Control Block (<code>0xE000ED00</code>…): VTOR, ICSR (pending state of core exceptions), SHPR (priorities of core exceptions), and fault status registers (CFSR, HFSR) used in debugging.</li>
+</ul>
+<p><b>Priority:</b> on Cortex-M a <i>lower</i> number means <i>more urgent</i>. Only the top few bits of each 8-bit priority field are implemented by the chip, so values like <code>0x80</code> (middle) or <code>0x00</code> (highest) are used.</p>
+
+<h3>Modes and TrustZone, in one paragraph</h3>
+<p>The CPU is in <b>Thread mode</b> while running normal code (<code>main</code>) and in <b>Handler mode</b> while running an exception handler. After reset it is <b>privileged</b>, which means it may touch every register. The Cortex-M33 in the MCXN236 also has <b>TrustZone</b>, which splits the chip into Secure and Non-secure worlds. This first exercise runs a single image and does not configure TrustZone. Security is a separate, later topic, and the project rules forbid changing security provisioning casually.</p>
+
+<h3>Barrier and special instructions you will meet</h3>
+<table>
+<tr><th>Instruction</th><th>Meaning</th><th>Why we use it</th></tr>
+<tr><td><code>dsb</code></td><td>Data Synchronisation Barrier: wait until all previous memory writes have completed.</td><td>After enabling a clock or changing VTOR, make sure the write has actually reached the hardware before continuing.</td></tr>
+<tr><td><code>isb</code></td><td>Instruction Synchronisation Barrier: flush the pipeline and refetch the following instructions.</td><td>After changing system configuration, so the next instructions see the new state.</td></tr>
+<tr><td><code>cpsid i</code> / <code>cpsie i</code></td><td>Disable / enable interrupts (set / clear PRIMASK).</td><td>Keep interrupts off during startup, enable them once the handlers are ready.</td></tr>
+<tr><td><code>wfi</code></td><td>Wait For Interrupt: sleep the core until an interrupt arrives.</td><td><code>delay_ms</code> sleeps between ticks instead of spinning, which saves power.</td></tr>
+<tr><td><code>msr</code> / <code>mrs</code></td><td>Move to / from a special register.</td><td>Set MSP and MSPLIM, read IPSR in the fault handler.</td></tr>
+</table>
+
+<!-- ===================================================== 4 -->
+<h2 id="board"><span class="num">Chapter 4</span>The FRDM-MCXN236 board</h2>
+<p>FRDM boards are NXP's low-cost evaluation boards. Ours carries the MCXN236 microcontroller and a second, smaller microcontroller that acts as a <b>debug probe</b>, called <b>MCU-Link</b>.</p>
+<table>
+<tr><th>Item</th><th>What it is</th><th>How we use it</th></tr>
+<tr><td><b>J10</b> USB connector</td><td>Goes to the onboard MCU-Link debug probe.</td><td><b>Plug the cable here.</b> It powers the board and lets the PC flash and debug the target.</td></tr>
+<tr><td><b>J11</b> USB connector</td><td>Goes directly to the MCXN236's own USB peripheral.</td><td>Not used in this lesson.</td></tr>
+<tr><td><b>SW1</b></td><td>Reset button.</td><td>Restarts the program from <code>Reset_Handler</code>.</td></tr>
+<tr><td><b>SW3</b></td><td>ISP button. If held during reset, the boot ROM waits for a programmer instead of running your application.</td><td>Leave it <b>released</b>.</td></tr>
+<tr><td><b>D13</b></td><td>An RGB LED: three LEDs (red, green, blue) in one package.</td><td>Our output. Red = P4_18, green = P4_19, blue = P4_17.</td></tr>
+</table>
+<p>Pin names like <b>P4_18</b> mean "port 4, pin 18". On this chip each port has two hardware blocks:</p>
+<ul>
+  <li><b>PORT4</b> decides what a pin <i>is</i>: GPIO, UART, timer output, and so on. This is the <b>pin multiplexer</b> ("mux"), configured through one <b>PCR</b> (Pin Control Register) per pin.</li>
+  <li><b>GPIO4</b> (General Purpose Input/Output) decides, for pins muxed as GPIO, whether each one is an input or an output and whether it is high or low.</li>
+</ul>
+
+<h3>Why the LED is "active low"</h3>
+<figure>
+<svg viewBox="0 0 860 220" role="img" aria-label="Active-low LED circuit">
+  <g font-size="14" stroke="#102c32" fill="none" stroke-width="2">
+    <line x1="60" y1="40" x2="60" y2="70"/><text x="40" y="30" stroke="none" fill="#102c32" font-weight="700">3.3 V</text>
+    <line x1="60" y1="70" x2="200" y2="70"/>
+    <polygon points="200,55 200,85 235,70" fill="#e05252"/><line x1="235" y1="55" x2="235" y2="85"/>
+    <line x1="235" y1="70" x2="290" y2="70"/>
+    <rect x="290" y="60" width="70" height="20"/>
+    <line x1="360" y1="70" x2="470" y2="70"/>
+    <rect x="470" y="40" width="160" height="60" fill="#f1f6f5"/>
+    <line x1="630" y1="70" x2="680" y2="70"/>
+  </g>
+  <g font-size="13" fill="#102c32">
+    <text x="190" y="110">LED (anode → cathode)</text>
+    <text x="300" y="110">resistor</text>
+    <text x="550" y="65" text-anchor="middle" font-weight="700">MCU pin P4_18</text>
+    <text x="550" y="85" text-anchor="middle">GPIO output</text>
+    <text x="60" y="160">Pin = 0 (low, 0 V): 3.3 V on one side, 0 V on the other → current flows → <tspan font-weight="700">LED ON</tspan></text>
+    <text x="60" y="185">Pin = 1 (high, 3.3 V): same voltage on both sides → no current → <tspan font-weight="700">LED OFF</tspan></text>
+  </g>
+</svg>
+<figcaption>Figure 4.1. Simplified active-low connection. The board schematic is the authority; NXP's <code>board.h</code> confirms the LED turns on at logic 0.</figcaption>
+</figure>
+<p>The LED is connected between the supply and the MCU pin, so the pin <b>sinks</b> current when it is driven low. That gives the rule used throughout <code>led.c</code>: <b>write 0 to turn on, write 1 to turn off.</b></p>
+
+<!-- ===================================================== 5 -->
+<h2 id="install"><span class="num">Chapter 5</span>Installing every tool</h2>
+<p>You need four things on your PC:</p>
+<table>
+<tr><th>Tool</th><th>Why</th></tr>
+<tr><td><b>Arm GNU Toolchain</b> (<code>arm-none-eabi</code>)</td><td>A <b>cross-compiler</b>: runs on your PC, produces code for the Arm chip. It also contains the assembler, linker, objcopy, objdump and GDB.</td></tr>
+<tr><td><b>Python 3</b></td><td>Runs our build script <code>tools/build.py</code>, the image validator and the tests. Also hosts pyOCD.</td></tr>
+<tr><td><b>pyOCD</b></td><td>Talks to the MCU-Link probe: flashes the chip and acts as a GDB server.</td></tr>
+<tr><td><b>Git</b> + <b>VS Code</b> (recommended)</td><td>Version control and an editor with a terminal. Not strictly required.</td></tr>
+</table>
+
+<h3>First, what is PATH?</h3>
+<p>When you type <code>arm-none-eabi-gcc</code> in a terminal, the shell searches a list of folders for a program with that name. That list is the <b>PATH</b> environment variable. "Add to PATH" means "add the folder containing the program to that list". If a command says <i>not recognized</i> or <i>command not found</i>, the folder is not on PATH, or you opened the terminal before installing. <b>Always open a new terminal after installing.</b></p>
+
+<h3><span class="pill win">Windows</span> step by step</h3>
+<ol class="steps">
+<li><b>Install Python 3.</b> Download from <a href="https://www.python.org/downloads/">python.org</a>. On the first installer screen tick <i>Add python.exe to PATH</i>; the <code>py</code> launcher is installed as well. Check it in a new PowerShell:
+<pre><code>py -3 --version
+python --version</code></pre>
+The VS Code build task calls <code>python</code>, so the second command should work too.</li>
+<li><b>Install Git</b> from <a href="https://git-scm.com/">git-scm.com</a> (default options are fine), then run <code>git --version</code>.</li>
+<li><b>Install VS Code</b> from <a href="https://code.visualstudio.com/">code.visualstudio.com</a>. The C/C++ extension gives syntax colouring and navigation.</li>
+<li><b>Install Arm GNU Toolchain.</b> Open the <a href="https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads">Arm GNU Toolchain downloads</a> page. Under <i>Windows hosted cross toolchains</i>, choose the <b>AArch32 bare-metal target (arm-none-eabi)</b> <code>.exe</code> installer.
+<div class="box warn"><b>Pick the right one</b>Do <b>not</b> choose <code>aarch64-none-elf</code> (64-bit A-profile) or <code>arm-none-linux-gnueabihf</code> (for Linux programs). Only <code>arm-none-eabi</code> targets Cortex-M.</div>
+On the last installer page tick <b>Add path to environment variable</b>. Open a <i>new</i> PowerShell and check:
+<pre><code>arm-none-eabi-gcc --version
+arm-none-eabi-gdb --version</code></pre>
+If it is not found, either add the toolchain's <code>bin</code> folder to PATH (Start → "Edit the system environment variables" → Environment Variables → Path → New), or point the build script at it:
+<pre><code>py -3 tools/build.py --toolchain-bin "C:\Program Files (x86)\Arm GNU Toolchain arm-none-eabi\13.3 rel1\bin"</code></pre>
+Use your real folder; the name depends on the version. The build machine for this project used <code>C:\Program Files (x86)\GNU Arm Embedded Toolchain\10 2021.10\bin</code>. If <code>arm-none-eabi-gdb</code> complains about Python, read the release notes on the download page: some GDB builds need a specific Python version installed.</li>
+<li><b>Get the project.</b> Either extract the archive or clone it, then open the folder in VS Code (<i>File → Open Folder</i>) and open the terminal (<span class="kbd">Ctrl</span>+<span class="kbd">`</span>).</li>
+<li><b>Build and test once</b>, before touching any hardware:
+<pre><code>py -3 tools/build.py
+py -3 -m unittest discover -s tests -v</code></pre>
+You should see every compiler command printed, then <code>Image checks passed: {'bytes': 1812, 'vectors': 172, …}</code>, and <code>Ran 8 tests … OK</code>.</li>
+<li><b>Install pyOCD</b> in a <b>virtual environment</b> (a private Python folder for this project, so it cannot conflict with other Python tools):
+<pre><code>py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install pyocd
+.\.venv\Scripts\pyocd.exe list</code></pre>
+<code>.venv/</code> is listed in <code>.gitignore</code>, so it is never committed.</li>
+<li><b>Connect the board</b> to <b>J10</b> with a <i>data</i> USB cable. Some cheap cables carry power only. Run <code>.\.venv\Scripts\pyocd.exe list</code> again: an MCU-Link CMSIS-DAP probe should appear. If nothing appears, try another cable or port, then install NXP's MCU-Link / LinkServer package from nxp.com, which contains USB drivers and the probe firmware updater.</li>
+<li><b>Install the device pack.</b> pyOCD needs NXP's <b>Device Family Pack</b> (DFP) to know the chip's memory and, most importantly, the <b>flash algorithm</b>: a small program pyOCD loads into RAM to erase and write flash.
+<pre><code>.\.venv\Scripts\pyocd.exe pack install MCXN236VDF
+.\.venv\Scripts\pyocd.exe list --targets</code></pre>
+Look for the <code>mcxn236vdf</code> target name. The first hardware session used pyOCD 0.46.1, MCU-Link firmware CMSIS-DAP V3.172 and pack MCXN236_DFP 26.09.00.</li>
+</ol>
+
+<h3><span class="pill lin">Linux</span> step by step (Debian / Ubuntu)</h3>
+<pre><code>sudo apt update
+sudo apt install gcc-arm-none-eabi binutils-arm-none-eabi gdb-multiarch python3 python3-venv git
+arm-none-eabi-gcc --version
+
+cd frdm-mcxn236-baremetal
+python3 tools/build.py
+python3 -m unittest discover -s tests -v
+
+python3 -m venv .venv
+.venv/bin/python -m pip install pyocd
+.venv/bin/pyocd list
+.venv/bin/pyocd pack install MCXN236VDF</code></pre>
+<ul>
+  <li>Distribution packages often ship <code>gdb-multiarch</code> instead of <code>arm-none-eabi-gdb</code>. Use it the same way. Alternatively, download the Linux tarball from Arm and add its <code>bin</code> folder to PATH in <code>~/.bashrc</code>.</li>
+  <li>Ordinary users may not be allowed to open USB devices. pyOCD's installation page provides <b>udev rules</b>. Copy them to <code>/etc/udev/rules.d/</code>, then run <code>sudo udevadm control --reload &amp;&amp; sudo udevadm trigger</code> and replug the board.</li>
+  <li>This project was validated on Debian trixie with GCC 14.2.1 and binutils 2.44.</li>
+  <li>macOS: <code>brew install --cask gcc-arm-embedded</code>, or the Arm tarball; the rest is identical.</li>
+</ul>
+
+<!-- ===================================================== 6 -->
+<h2 id="design"><span class="num">Chapter 6</span>Designing the project folder</h2>
+
+<h3>Start with questions, not files</h3>
+<p>Before writing a single file, an engineer answers a list of questions. Each answer becomes a file. The order of the questions is also the order in which the files were needed:</p>
+<table>
+<tr><th>#</th><th>Question</th><th>Where the answer comes from</th><th>Becomes</th></tr>
+<tr><td>1</td><td>Which CPU is it? Which instruction set, FPU?</td><td>Chip datasheet: Cortex-M33</td><td>Compiler flags in <code>tools/build.py</code></td></tr>
+<tr><td>2</td><td>Where are flash and RAM, and how big are they?</td><td>Reference manual, NXP <code>MCXN236_flash.ld</code>, device pack</td><td><code>linker/mcxn236_flash.ld</code></td></tr>
+<tr><td>3</td><td>How does the chip boot? What must be at address 0?</td><td>Arm vector table + NXP boot ROM chapter (image header)</td><td>Vector table in <code>src/startup.S</code></td></tr>
+<tr><td>4</td><td>How many interrupts, in what order?</td><td>NXP <code>startup_MCXN236.S</code></td><td><code>include/irq_handlers.def</code></td></tr>
+<tr><td>5</td><td>What must happen before C can run?</td><td>The C language rules + Arm startup practice</td><td><code>Reset_Handler</code> in <code>startup.S</code></td></tr>
+<tr><td>6</td><td>Which registers do I need, at which addresses?</td><td>NXP <code>MCXN236.h</code>, reference manual</td><td><code>include/mcxn236_regs.h</code></td></tr>
+<tr><td>7</td><td>Which pins are the LED? Active high or low?</td><td>Board schematic, NXP <code>board.h</code></td><td><code>include/board.h</code></td></tr>
+<tr><td>8</td><td>What clock runs the CPU, and what else must be initialised first?</td><td>NXP <code>system_MCXN236.c</code>, <code>fsl_clock.c</code></td><td><code>src/system.c</code></td></tr>
+<tr><td>9</td><td>How do I drive a pin?</td><td>PORT and GPIO chapters, NXP <code>pin_mux.c</code></td><td><code>src/led.c</code></td></tr>
+<tr><td>10</td><td>How do I measure time?</td><td>Arm SysTick documentation</td><td><code>src/systick.c</code></td></tr>
+<tr><td>11</td><td>What is the actual behaviour?</td><td>The lesson goal</td><td><code>src/main.c</code></td></tr>
+<tr><td>12</td><td>How do I build it the same way on Windows and Linux?</td><td>Toolchain documentation</td><td><code>tools/build.py</code>, <code>Makefile</code>, <code>.vscode/tasks.json</code></td></tr>
+<tr><td>13</td><td>How do I know the image is right <i>before</i> touching hardware?</td><td>Our own rules from questions 2–4</td><td><code>tools/verify_image.py</code>, <code>tests/test_image.py</code></td></tr>
+<tr><td>14</td><td>How will someone repeat and trust this?</td><td>Lab practice</td><td><code>README.md</code>, <code>docs/</code>, <code>AGENTS.md</code></td></tr>
+</table>
+<div class="box note"><b>Use the vendor SDK as a reference</b>We never <i>link</i> NXP's SDK, but we <i>read</i> it. It is the most reliable source for exact register offsets, the IRQ order, and the initialisation sequence NXP itself uses. <code>docs/SOURCES.md</code> records the exact Git commit and SHA-256 of every vendor file that was checked. If NXP updates its files later, you know exactly what this project was compared against.</div>
+
+<h3>Create the folders</h3>
+<p><span class="pill win">Windows</span> PowerShell:</p>
+<pre><code>mkdir frdm-mcxn236-baremetal
+cd frdm-mcxn236-baremetal
+mkdir src, include, linker, tools, tests, docs, .vscode
+git init</code></pre>
+<p><span class="pill lin">Linux</span>:</p>
+<pre><code>mkdir -p frdm-mcxn236-baremetal/{src,include,linker,tools,tests,docs,.vscode}
+cd frdm-mcxn236-baremetal
+git init</code></pre>
+
+<h3>The resulting structure, and why each folder exists</h3>
+<pre><code>frdm-mcxn236-baremetal/
+├── AGENTS.md              <span class="c">project rules for humans and AI assistants</span>
+├── README.md              <span class="c">what it is, how to build, results</span>
+├── THIRD_PARTY_NOTICES.md <span class="c">NXP licence text for adapted parts</span>
+├── Makefile               <span class="c">optional "make" wrapper</span>
+├── .gitignore             <span class="c">never commit build/ or .venv/</span>
+├── .vscode/
+│   └── tasks.json         <span class="c">Ctrl+Shift+B runs the build</span>
+├── include/               <span class="c">HEADERS: declarations and constants, no code that runs</span>
+│   ├── mcxn236_regs.h     <span class="c">chip register addresses        (device layer)</span>
+│   ├── board.h            <span class="c">LED pins, clock, prototypes    (board layer)</span>
+│   └── irq_handlers.def   <span class="c">list of 156 IRQ handler names  (device layer)</span>
+├── linker/
+│   └── mcxn236_flash.ld   <span class="c">MEMORY LAYOUT: where every byte goes</span>
+├── src/                   <span class="c">CODE THAT RUNS ON THE CHIP</span>
+│   ├── startup.S          <span class="c">vector table + reset code (assembly)</span>
+│   ├── system.c           <span class="c">clock and chip-wide setup</span>
+│   ├── led.c              <span class="c">LED driver</span>
+│   ├── systick.c          <span class="c">1 ms tick + delay</span>
+│   └── main.c             <span class="c">application behaviour</span>
+├── tools/                 <span class="c">CODE THAT RUNS ON YOUR PC</span>
+│   ├── build.py           <span class="c">compile → link → convert → verify</span>
+│   └── verify_image.py    <span class="c">checks the binary's layout</span>
+├── tests/                 <span class="c">tests for the PC tools</span>
+│   └── test_image.py
+├── docs/                  <span class="c">bring-up record, sources, tutorials</span>
+└── build/                 <span class="c">GENERATED by build.py: delete any time</span></code></pre>
+<p>The principles behind the layout:</p>
+<ul>
+  <li><b>Separate what runs where.</b> <code>src/</code> runs on the MCU; <code>tools/</code> and <code>tests/</code> run on the PC. They never mix.</li>
+  <li><b>Separate interface from implementation.</b> Headers in <code>include/</code> say <i>what</i> exists. <code>.c</code> files say <i>how</i>. One <code>-Iinclude</code> flag lets every source find every header.</li>
+  <li><b>Separate layers.</b> Anything about the <i>chip</i> (register addresses) is in <code>mcxn236_regs.h</code>. Anything about the <i>board</i> (which pin has the LED) is in <code>board.h</code>. Moving to another board with the same chip changes only <code>board.h</code>.</li>
+  <li><b>Memory layout gets its own folder</b> because it is neither C nor a tool. It is a contract between the chip and the code, and you may later have several (for example, one for running from RAM).</li>
+  <li><b>Generated files are disposable.</b> Everything in <code>build/</code> can be recreated by one command, so it is in <code>.gitignore</code>.</li>
+</ul>
+
+<h3>The order in which to write the files</h3>
+<p>The repository was committed in one go, so Git history cannot show the order the files were typed. The sequence below is the <b>logical dependency order</b>: each step only uses what exists before it, and each step ends with something you can check. Follow it to rebuild the project yourself from an empty folder.</p>
+<ol class="steps">
+<li><b><code>.gitignore</code>, <code>AGENTS.md</code>, <code>README.md</code> skeleton.</b> Write down the goal and the rules first: no SDK, Windows and Linux, never touch security provisioning.</li>
+<li><b><code>docs/SOURCES.md</code>.</b> Download the reference files (datasheet, reference manual, NXP SDK files at a fixed commit) and record them. Every later number comes from here.</li>
+<li><b><code>linker/mcxn236_flash.ld</code>.</b> Memory first: you cannot place code until you know where flash and RAM are.</li>
+<li><b><code>include/irq_handlers.def</code> + <code>src/startup.S</code>.</b> The vector table and reset code. Together with a temporary <code>main.c</code> containing <code>int main(void){ for(;;){} }</code> and an empty <code>void system_init(void){}</code>, this is already a complete, bootable program that does nothing, which is the smallest thing you can link, verify and step through in GDB.</li>
+<li><b><code>tools/build.py</code></b> (first version: compile, link, objcopy). Now every later step is checked by the compiler.</li>
+<li><b><code>tools/verify_image.py</code> + <code>tests/test_image.py</code>.</b> Lock in the vector-table and header rules before adding complexity.</li>
+<li><b><code>include/mcxn236_regs.h</code>.</b> Add registers as you need them, not the whole chip.</li>
+<li><b><code>src/system.c</code>.</b> Clock selection. Check in GDB that <code>g_startup_status == 0x600D0001</code>.</li>
+<li><b><code>include/board.h</code> + <code>src/led.c</code>.</b> First visible result: <code>led_write(LED_RED)</code> in <code>main</code> turns D13 red.</li>
+<li><b><code>src/systick.c</code>.</b> Timing. The full <code>main.c</code> sequence now works.</li>
+<li><b><code>Makefile</code>, <code>.vscode/tasks.json</code>, <code>docs/BRINGUP.md</code>.</b> Convenience and the written record of the hardware session.</li>
+</ol>
+
+<!-- ===================================================== 7 -->
+<h2 id="toolchain"><span class="num">Chapter 7</span>How the build environment works</h2>
+
+<h3>The toolchain's name explained</h3>
+<p><code>arm-none-eabi-gcc</code> reads as <b>architecture</b>–<b>vendor/OS</b>–<b>ABI</b>–<b>tool</b>:</p>
+<ul>
+  <li><code>arm</code>: produces 32-bit Arm (AArch32) code, which includes Thumb for Cortex-M.</li>
+  <li><code>none</code>: no operating system. The output runs on bare metal.</li>
+  <li><code>eabi</code>: follows the Embedded Application Binary Interface, the AAPCS calling rules from chapter 3.</li>
+  <li><code>gcc</code>: the tool. Its siblings are <code>as</code>, <code>ld</code>, <code>objcopy</code>, <code>objdump</code>, <code>nm</code>, <code>size</code> and <code>gdb</code>.</li>
+</ul>
+<p>It is a <b>cross</b>-toolchain: the <i>host</i> is your x86 PC; the <i>target</i> is the Cortex-M33.</p>
+
+<h3>From text to bytes: the pipeline</h3>
+<figure>
+<svg viewBox="0 0 880 330" role="img" aria-label="Build pipeline">
+  <defs><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#102c32"/></marker></defs>
+  <g font-size="13">
+  <rect x="10" y="30" width="120" height="40" rx="5" fill="#cfe0f5" stroke="#102c32"/><text x="70" y="55" text-anchor="middle">system.c …</text>
+  <rect x="10" y="100" width="120" height="40" rx="5" fill="#cfe0f5" stroke="#102c32"/><text x="70" y="125" text-anchor="middle">startup.S</text>
+  <rect x="165" y="30" width="135" height="110" rx="5" fill="#fff" stroke="#102c32"/>
+  <text x="232" y="52" text-anchor="middle" font-weight="700">gcc -c</text>
+  <text x="232" y="74" text-anchor="middle">1 preprocess (cpp)</text>
+  <text x="232" y="94" text-anchor="middle">2 compile (cc1)</text>
+  <text x="232" y="114" text-anchor="middle">3 assemble (as)</text>
+  <text x="232" y="132" text-anchor="middle" font-size="11">.S skips step 2</text>
+  <rect x="335" y="60" width="110" height="50" rx="5" fill="#92e1c4" stroke="#102c32"/><text x="390" y="82" text-anchor="middle">build/*.o</text><text x="390" y="100" text-anchor="middle" font-size="11">no addresses yet</text>
+  <rect x="480" y="40" width="130" height="90" rx="5" fill="#102c32"/><text x="545" y="70" text-anchor="middle" fill="#fff" font-weight="700">LINKER (ld)</text><text x="545" y="92" text-anchor="middle" fill="#cfe0df">via gcc -T…ld</text><text x="545" y="112" text-anchor="middle" fill="#cfe0df">+ libgcc</text>
+  <rect x="480" y="175" width="130" height="40" rx="5" fill="#e4aa57" stroke="#102c32"/><text x="545" y="200" text-anchor="middle">mcxn236_flash.ld</text>
+  <rect x="650" y="60" width="90" height="50" rx="5" fill="#92e1c4" stroke="#102c32"/><text x="695" y="90" text-anchor="middle" font-weight="700">.elf</text>
+  <rect x="650" y="160" width="90" height="32" rx="5" fill="#fff" stroke="#102c32"/><text x="695" y="181" text-anchor="middle">.map</text>
+  <rect x="770" y="10" width="100" height="32" rx="5" fill="#fff" stroke="#102c32"/><text x="820" y="31" text-anchor="middle">.bin (objcopy)</text>
+  <rect x="770" y="52" width="100" height="32" rx="5" fill="#fff" stroke="#102c32"/><text x="820" y="73" text-anchor="middle">.hex (objcopy)</text>
+  <rect x="770" y="94" width="100" height="32" rx="5" fill="#fff" stroke="#102c32"/><text x="820" y="115" text-anchor="middle">.lst (objdump)</text>
+  <rect x="770" y="136" width="100" height="32" rx="5" fill="#fff" stroke="#102c32"/><text x="820" y="157" text-anchor="middle">.symbols (nm)</text>
+  <rect x="770" y="178" width="100" height="32" rx="5" fill="#fff" stroke="#102c32"/><text x="820" y="199" text-anchor="middle">.size.txt</text>
+  <rect x="650" y="250" width="220" height="50" rx="5" fill="#fdf5e8" stroke="#b8660b"/><text x="760" y="272" text-anchor="middle" font-weight="700">verify_image(.bin, symbols)</text><text x="760" y="290" text-anchor="middle" font-size="12">→ build_report.json</text>
+  </g>
+  <g stroke="#102c32" stroke-width="2" marker-end="url(#ar)" fill="none">
+  <line x1="130" y1="50" x2="163" y2="60"/><line x1="130" y1="120" x2="163" y2="110"/>
+  <line x1="300" y1="85" x2="333" y2="85"/><line x1="445" y1="85" x2="478" y2="85"/>
+  <line x1="545" y1="175" x2="545" y2="132"/><line x1="610" y1="85" x2="648" y2="85"/>
+  <line x1="610" y1="120" x2="648" y2="170"/>
+  <line x1="740" y1="75" x2="768" y2="28"/><line x1="740" y1="80" x2="768" y2="68"/><line x1="740" y1="88" x2="768" y2="108"/><line x1="740" y1="95" x2="768" y2="150"/><line x1="740" y1="102" x2="768" y2="190"/>
+  <line x1="820" y1="210" x2="790" y2="248"/>
+  </g>
+</svg>
+<figcaption>Figure 7.1. What <code>tools/build.py</code> does. Each box is one command that is printed on screen when you build.</figcaption>
+</figure>
+<p>Each stage in detail:</p>
+<ol>
+  <li><b>Preprocessor.</b> Handles lines starting with <code>#</code>: pastes <code>#include</code> files in, replaces <code>#define</code> macros, removes comments. A file ending in capital <b><code>.S</code></b> is preprocessed; lowercase <code>.s</code> is not. That is why <code>startup.S</code> can <code>#include "irq_handlers.def"</code>.</li>
+  <li><b>Compiler.</b> Turns C into Thumb assembly text, checking types and printing warnings.</li>
+  <li><b>Assembler.</b> Turns assembly text into machine code and writes an <b>object file</b> (<code>.o</code>). The object contains <i>sections</i> of bytes and a <i>symbol table</i>, but no final addresses.</li>
+  <li><b>Linker.</b> Combines all objects into one program with real addresses. This is important enough to get its own chapter (8).</li>
+  <li><b>objcopy</b> converts the ELF into the formats a flasher wants. <b>objdump</b>, <b>nm</b> and <b>size</b> produce human-readable reports.</li>
+</ol>
+<div class="box try"><b>Try it</b>See the hidden intermediate files of one C file:
+<pre><code>arm-none-eabi-gcc -mcpu=cortex-m33 -mthumb -Og -Iinclude -save-temps -c src/led.c -o led.o</code></pre>
+You now have <code>led.i</code> (after preprocessing: look how <code>GPIO4_PSOR</code> became a pointer expression), <code>led.s</code> (assembly) and <code>led.o</code>. Delete them afterwards.</div>
+
+<h3>Sections: the compiler sorts your program into bins</h3>
+<table>
+<tr><th>Section</th><th>Contains</th><th>Example in this project</th><th>Must end up in</th></tr>
+<tr><td><code>.text</code></td><td>Machine instructions</td><td><code>led_write</code>, <code>main</code></td><td>Flash</td></tr>
+<tr><td><code>.rodata</code></td><td>Constant data (read-only)</td><td>None yet; string literals would go here</td><td>Flash</td></tr>
+<tr><td><code>.data</code></td><td>Global variables <i>with</i> a non-zero initial value</td><td><code>g_blink_period_ms = 100U</code></td><td>RAM at runtime, <i>but</i> its initial value must be stored in flash</td></tr>
+<tr><td><code>.bss</code></td><td>Global variables with no initial value (C says they start at 0)</td><td><code>g_milliseconds</code>, <code>g_completed_cycles</code></td><td>RAM, cleared to zero by startup code</td></tr>
+<tr><td><code>.isr_vector</code></td><td>Our vector table (custom name)</td><td><code>__Vectors</code> in <code>startup.S</code></td><td>Flash address 0</td></tr>
+<tr><td><code>.debug_*</code></td><td>Line numbers, variable types for GDB</td><td>Generated by <code>-g3</code></td><td>Nowhere on the chip (ELF only)</td></tr>
+</table>
+<div class="box try"><b>Try it</b><code>arm-none-eabi-objdump -h build/main.o</code> lists main's sections. With <code>-ffunction-sections</code> you will see <code>.text.main</code>, and <code>.data.g_blink_period_ms</code> thanks to <code>-fdata-sections</code>. Then <code>arm-none-eabi-nm build/main.o</code> shows <code>U led_init</code>: <b>U = undefined</b>, a promise that someone else provides it. Resolving such promises is the linker's job.</div>
+
+<h3>Every compiler flag, explained</h3>
+<p>These come straight from <code>tools/build.py</code>.</p>
+<table>
+<tr><th>Flag</th><th>Meaning</th><th>Why here</th></tr>
+<tr><td><code>-mcpu=cortex-m33</code></td><td>Generate instructions for this exact core.</td><td>Allows Armv8-M instructions, e.g. <code>msplim</code>; schedules code for the M33 pipeline.</td></tr>
+<tr><td><code>-mthumb</code></td><td>Use the Thumb instruction set.</td><td>Cortex-M only runs Thumb.</td></tr>
+<tr><td><code>-mfloat-abi=soft</code></td><td>Do floating point in software; never use FPU registers.</td><td>The FPU is off after reset and enabling it is extra startup work. No floats are used anyway.</td></tr>
+<tr><td><code>-g3</code></td><td>Maximum debug info, including macros.</td><td>GDB can show source lines, variables, even <code>#define</code> values. It does not change the code on the chip.</td></tr>
+<tr><td><code>-Og</code></td><td>Optimise, but keep the code debuggable.</td><td>Good balance for learning: readable disassembly, variables visible in GDB.</td></tr>
+<tr><td><code>-ffreestanding</code></td><td>"There is no hosted C environment."</td><td><code>main</code> is not special, and no standard library is assumed.</td></tr>
+<tr><td><code>-fno-builtin</code></td><td>Don't replace code with calls to <code>memcpy</code>, <code>memset</code> and so on.</td><td>We do not link a C library, so such calls would fail to link.</td></tr>
+<tr><td><code>-fno-common</code></td><td>Each uninitialised global is a real definition in <code>.bss</code>.</td><td>Two files defining the same global becomes an error instead of being silently merged.</td></tr>
+<tr><td><code>-fno-stack-protector</code></td><td>No stack canary checks.</td><td>Those need runtime support code we do not have.</td></tr>
+<tr><td><code>-ffunction-sections -fdata-sections</code></td><td>Put each function and variable in its own section.</td><td>Lets the linker's <code>--gc-sections</code> delete anything unused.</td></tr>
+<tr><td><code>-fno-unwind-tables -fno-asynchronous-unwind-tables</code></td><td>No C++/exception unwinding tables.</td><td>Smaller image; nothing needs them.</td></tr>
+<tr><td><code>-Wa,--noexecstack</code></td><td>Pass <code>--noexecstack</code> to the assembler.</td><td>Marks objects as not needing an executable stack, which silences a linker warning (we use <code>--fatal-warnings</code>).</td></tr>
+<tr><td><code>-ffile-prefix-map=ROOT=.</code></td><td>Record paths relative to the project in debug info.</td><td>Builds don't depend on where you extracted the folder.</td></tr>
+<tr><td><code>-Iinclude</code></td><td>Also search <code>include/</code> for <code>#include "…"</code>.</td><td>Finds <code>board.h</code>, <code>mcxn236_regs.h</code>, <code>irq_handlers.def</code>.</td></tr>
+<tr><td><code>-std=c11</code></td><td>Use the C11 language standard.</td><td>Gives <code>_Static_assert</code> and declarations inside <code>for(…)</code>.</td></tr>
+<tr><td><code>-Wall -Wextra -Wconversion -Wshadow -Wmissing-prototypes</code></td><td>Many extra warnings.</td><td>Catch sign/size mistakes, shadowed names, and functions without a declaration.</td></tr>
+<tr><td><code>-Werror</code></td><td>Treat every warning as an error.</td><td>A warning in firmware is often a real bug, so the build refuses to continue.</td></tr>
+<tr><td><code>-c</code></td><td>Stop after creating the <code>.o</code>; don't link yet.</td><td>We link all objects in a separate step.</td></tr>
+</table>
+<p>Linker-step flags:</p>
+<table>
+<tr><th>Flag</th><th>Meaning</th></tr>
+<tr><td><code>-nostdlib</code></td><td>Do not link the standard C library or the default startup files.</td></tr>
+<tr><td><code>-nostartfiles</code></td><td>Specifically: do not add <code>crt0</code>, the compiler's own startup. Ours is <code>startup.S</code>.</td></tr>
+<tr><td><code>-Tlinker/mcxn236_flash.ld</code></td><td>Use our linker script instead of the built-in default.</td></tr>
+<tr><td><code>-Wl,--gc-sections</code></td><td>Remove sections nothing refers to. Sections marked <code>KEEP</code> are always kept.</td></tr>
+<tr><td><code>-Wl,--build-id=none</code></td><td>Don't insert an ID note section; the image stays byte-for-byte reproducible.</td></tr>
+<tr><td><code>-Wl,--fatal-warnings</code></td><td>Linker warnings stop the build.</td></tr>
+<tr><td><code>-Wl,-Map=build/….map</code></td><td>Write the map file: a report of where everything was placed.</td></tr>
+<tr><td><code>-lgcc</code></td><td>Link <code>libgcc</code>, the compiler's helper routines (e.g. 64-bit division). Allowed because it is part of the compiler, not an SDK.</td></tr>
+</table>
+<p>(<code>-Wl,</code> means "pass the following to the linker".)</p>
+
+<h3>Why a Python build script instead of only a Makefile?</h3>
+<ul>
+  <li>Python behaves the same on Windows and Linux. GNU Make is often missing on Windows, and paths with spaces (<code>C:\Program Files (x86)\…</code>) are awkward in Make.</li>
+  <li><code>subprocess.run</code> is called with a <i>list</i> of arguments, so no shell is involved and spaces in paths need no quoting.</li>
+  <li>It prints every command (<code>+ …</code>), so the build is never a black box. You can copy any line and run it by hand.</li>
+  <li>It can run the Python validator immediately after linking.</li>
+</ul>
+<p>The <code>Makefile</code> is a thin convenience wrapper that just calls the script. <code>.vscode/tasks.json</code> makes <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">B</span> run the build; its <code>$gcc</code> problem matcher turns compiler errors into clickable links in VS Code.</p>
+
+<!-- ===================================================== 8 -->
+<h2 id="linker"><span class="num">Chapter 8</span>The linker: when it comes in and what it does</h2>
+<p>The linker runs <b>once, after every source file has been compiled into an object file</b>. In <code>build.py</code> it is the <code>gcc … -Tlinker/mcxn236_flash.ld … -o build/frdm_mcxn236_rgb.elf</code> command. (<code>gcc</code> is only a front door here; it calls <code>ld</code> for you.)</p>
+<p>Until this moment, nothing has an address. <code>main.o</code> says "my function <code>main</code> is 0x58 bytes long and calls something called <code>led_init</code>", but not where either of them will live. The linker is the first and only tool that knows the whole program and the memory of the chip.</p>
+<div class="box analogy"><b>Analogy</b>Each object file is a chapter written by a different author, with notes like "see the section on LEDs". The linker is the editor who binds the book. It puts the chapters in order, gives every page a number, and replaces every "see …" with "see page 1536". The linker script is the editor's layout instructions: "the table of contents goes on page 0, chapters start on page 1024, the appendix is printed at the back".</div>
+
+<h3>The linker's eight jobs</h3>
+<ol class="steps">
+<li><b>Collect inputs:</b> the five <code>.o</code> files, then <code>libgcc</code> for any helper function still missing.</li>
+<li><b>Resolve symbols.</b> Every <code>U</code> (undefined) name must match exactly one definition. A missing definition gives an <i>undefined reference</i> error; two strong definitions give <i>multiple definition</i>.</li>
+<li><b>Prefer strong over weak.</b> <code>startup.S</code> defines <code>SysTick_Handler</code> as a <i>weak</i> alias of <code>Default_Handler</code>. <code>systick.c</code> defines a normal (<i>strong</i>) <code>SysTick_Handler</code>. The strong one wins, so vector 15 points to our real handler (<code>0x691</code>). Every IRQ without a strong definition stays at <code>Default_Handler</code> (<code>0x481</code>).</li>
+<li><b>Place sections</b> into the memory regions, in the order the script says.</li>
+<li><b>Relocate:</b> patch every instruction and data word that refers to a symbol with that symbol's final address.</li>
+<li><b>Define script symbols</b> such as <code>__data_start</code> and <code>__StackTop</code>, numbers that the assembly code can use.</li>
+<li><b>Garbage-collect</b> unreferenced sections (because of <code>--gc-sections</code>).</li>
+<li><b>Check</b> the <code>ASSERT</code>s, then write the <code>.elf</code> and the <code>.map</code> file.</li>
+</ol>
+
+<h3>Two addresses for one section: VMA and LMA</h3>
+<p>This is the single most important linker idea in embedded systems. Consider <code>g_blink_period_ms = 100U</code>:</p>
+<ul>
+  <li>At runtime it is a <i>variable</i>, so it must live in <b>RAM</b> (writable). This is its <b>VMA</b>, Virtual (run-time) Memory Address: <code>0x20000000</code>.</li>
+  <li>But RAM is empty at power-on, so the number 100 must be stored somewhere that survives power-off: <b>flash</b>. This is its <b>LMA</b>, Load Memory Address: <code>0x00000710</code>.</li>
+  <li>Somebody must copy it from LMA to VMA before <code>main</code> runs. That somebody is our <code>Reset_Handler</code>.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 860 330" role="img" aria-label="VMA and LMA">
+  <defs><marker id="ar2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b8660b"/></marker></defs>
+  <g font-size="13">
+  <text x="140" y="24" text-anchor="middle" font-weight="700">FLASH (keeps content)</text>
+  <rect x="40" y="35" width="200" height="60" fill="#cfe0f5" stroke="#102c32"/><text x="140" y="62" text-anchor="middle">.isr_vector</text><text x="140" y="80" text-anchor="middle" font-family="monospace" font-size="12">0x000 – 0x2AF</text>
+  <rect x="40" y="95" width="200" height="30" fill="#fff" stroke="#102c32" stroke-dasharray="4 3"/><text x="140" y="115" text-anchor="middle" font-size="12">unused gap, filled 0xFF</text>
+  <rect x="40" y="125" width="200" height="110" fill="#cfe0f5" stroke="#102c32"/><text x="140" y="170" text-anchor="middle">.text (code)</text><text x="140" y="190" text-anchor="middle" font-family="monospace" font-size="12">0x400 – 0x70F</text>
+  <rect x="40" y="235" width="200" height="34" fill="#e4aa57" stroke="#102c32"/><text x="140" y="257" text-anchor="middle" font-size="12">.data image (LMA 0x710)</text>
+  <text x="140" y="292" text-anchor="middle" font-family="monospace" font-size="12">__image_size = 0x714 = 1812 bytes</text>
+  <text x="620" y="24" text-anchor="middle" font-weight="700">RAM (empty at power-on)</text>
+  <rect x="520" y="35" width="200" height="34" fill="#e4aa57" stroke="#102c32"/><text x="620" y="57" text-anchor="middle" font-size="12">.data (VMA 0x20000000)</text>
+  <rect x="520" y="69" width="200" height="34" fill="#92e1c4" stroke="#102c32"/><text x="620" y="91" text-anchor="middle" font-size="12">.bss 0x20000004–0x20000013</text>
+  <rect x="520" y="103" width="200" height="110" fill="#fff" stroke="#102c32"/><text x="620" y="162" text-anchor="middle" font-size="12">free RAM</text>
+  <rect x="520" y="213" width="200" height="56" fill="#cfd8f0" stroke="#102c32"/><text x="620" y="236" text-anchor="middle" font-size="12">stack, 4 KiB, grows ↓</text><text x="620" y="254" text-anchor="middle" font-size="11" font-family="monospace">0x20037000 – 0x20038000</text>
+  <text x="740" y="217" font-size="11" font-family="monospace">__StackLimit</text>
+  <text x="740" y="272" font-size="11" font-family="monospace">__StackTop</text>
+  <text x="380" y="140" text-anchor="middle" font-size="12" fill="#b8660b" font-weight="700">Reset_Handler copies</text>
+  <text x="380" y="156" text-anchor="middle" font-size="12" fill="#b8660b">__data_load → __data_start</text>
+  <text x="380" y="112" text-anchor="middle" font-size="12" fill="#006957">and writes zeros to .bss</text>
+  </g>
+  <path d="M240,252 C380,250 380,60 518,52" stroke="#b8660b" stroke-width="2.5" fill="none" marker-end="url(#ar2)"/>
+</svg>
+<figcaption>Figure 8.1. Real addresses from this project's build. The <code>.bin</code> file is exactly the left column: 1,812 bytes.</figcaption>
+</figure>
+<p>Note that <code>.bss</code> takes <b>no space in flash</b>. It is all zeros, so we only need to know where it starts and ends and write zeros at boot. That is what <code>NOLOAD</code> expresses.</p>
+
+<h3>The linker script, line by line</h3>
+<div class="lines">
+<pre><code>ENTRY(Reset_Handler)</code></pre>
+<div>Records the program's entry point in the ELF header. Debuggers and pyOCD read it, and the linker treats it as a root that must never be garbage-collected. (On the real chip, the vector table decides where execution starts.)</div>
+<pre><code>MEMORY
+{
+    FLASH (rx)  : ORIGIN = 0x00000000, LENGTH = 1M
+    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 224K
+}</code></pre>
+<div>Declares the physical memories: name, attributes (<b>r</b>ead, <b>w</b>rite, e<b>x</b>ecute), start and size. The numbers match NXP's <code>MCXN236_flash.ld</code> and the device pack. 224K = 224 × 1024 = <code>0x38000</code>. The extra 96 KiB SRAMX at <code>0x04000000</code> is deliberately not declared: it is not contiguous with RAM.</div>
+<pre><code>__StackTop = ORIGIN(RAM) + LENGTH(RAM);
+__StackLimit = __StackTop - 4K;</code></pre>
+<div>Defines two symbols: <code>0x20038000</code> and <code>0x20037000</code>. The Cortex-M stack is <b>full-descending</b>: a push first subtracts 4 from SP, then stores. So the top address itself is never written, and it is fine that it is one byte past the end of RAM.</div>
+<pre><code>.isr_vector ORIGIN(FLASH) :
+{
+    KEEP(*(.isr_vector))
+} &gt; FLASH</code></pre>
+<div>Output section <code>.isr_vector</code> starts exactly at flash address 0 and collects every input section named <code>.isr_vector</code> (from <code>startup.S</code>). <b><code>KEEP</code></b> stops <code>--gc-sections</code> from deleting it: the CPU reads it directly, without any code referring to every entry.</div>
+<pre><code>.text ORIGIN(FLASH) + 0x400 :
+{
+    *(.text*)
+    *(.rodata*)
+    . = ALIGN(4);
+} &gt; FLASH</code></pre>
+<div>All code and constants start at <code>0x400</code>, leaving the first 1 KiB for the vector table as NXP's linker file does. <code>*(.text*)</code> means "from every file (<code>*</code>), every section whose name starts with <code>.text</code>", which includes <code>.text.main</code> and similar names created by <code>-ffunction-sections</code>. <code>.</code> is the <b>location counter</b>, the current address; <code>ALIGN(4)</code> rounds it up to a multiple of 4.</div>
+<pre><code>.ARM.extab : { *(.ARM.extab*) } &gt; FLASH
+.ARM.exidx : { *(.ARM.exidx*) } &gt; FLASH</code></pre>
+<div>Arm exception-unwinding tables. They are empty here (we pass <code>-fno-unwind-tables</code>), but naming them stops a library from placing them somewhere unexpected.</div>
+<pre><code>.data :
+{
+    . = ALIGN(4);
+    __data_start = .;
+    *(.data*)
+    . = ALIGN(4);
+    __data_end = .;
+} &gt; RAM AT&gt; FLASH
+__data_load = LOADADDR(.data);</code></pre>
+<div><b><code>&gt; RAM</code></b> sets the VMA (where code expects the variables). <b><code>AT&gt; FLASH</code></b> sets the LMA (where the initial bytes are stored), right after <code>.text</code>. The symbols record where the copy should go (<code>__data_start</code>…<code>__data_end</code>) and come from (<code>__data_load</code>). Aligning both ends to 4 lets the startup copy whole words.</div>
+<pre><code>__image_size = LOADADDR(.data) + SIZEOF(.data) - ORIGIN(FLASH);</code></pre>
+<div>The total number of bytes in flash, including the <code>.data</code> image at the end: <code>0x710 + 4 − 0 = 0x714</code>. The vector table stores this at offset <code>0x20</code>, because NXP's boot ROM reads the image length there.</div>
+<pre><code>.bss (NOLOAD) :
+{
+    . = ALIGN(4);
+    __bss_start = .;
+    *(.bss*)
+    *(COMMON)
+    . = ALIGN(4);
+    __bss_end = .;
+} &gt; RAM</code></pre>
+<div>Zero-initialised variables follow <code>.data</code> in RAM. <code>NOLOAD</code>: occupies RAM addresses but contributes no bytes to the flash image. <code>COMMON</code> is the old-style home of uninitialised globals; with <code>-fno-common</code> it is empty, but listing it is harmless.</div>
+<pre><code>/DISCARD/ : { *(.comment) *(.note*) }</code></pre>
+<div>Throw away compiler version strings and note sections. They are useless on the chip.</div>
+<pre><code>ASSERT(SIZEOF(.isr_vector) == 172 * 4, "…")
+ASSERT(SIZEOF(.isr_vector) &lt;= 0x400, "…")
+ASSERT((__StackTop &amp; 7) == 0, "…")
+ASSERT(__bss_end &lt;= __StackLimit, "…")
+ASSERT(__image_size &lt;= LENGTH(FLASH), "…")</code></pre>
+<div>Self-checks at link time: exactly 172 vectors; the table fits in its 1 KiB slot; the stack is 8-byte aligned (AAPCS rule); variables do not grow into the stack; the image fits in flash. If any one fails, the link fails with that message. A mistake is caught at build time instead of as a mysterious crash on the board.</div>
+</div>
+
+<div class="box try"><b>Try it</b>Open <code>build/frdm_mcxn236_rgb.map</code> and search for <code>.text.led_write</code>. You will see its address (<code>0x650</code>), its size, and which object file (<code>build/led.o</code>) it came from. Search for <code>Discarded input sections</code> to see what <code>--gc-sections</code> removed. Then run <code>arm-none-eabi-objdump -h build/frdm_mcxn236_rgb.elf</code> and compare the VMA and LMA columns of <code>.data</code>.</div>
+
+<!-- ===================================================== 9 -->
+<h2 id="files"><span class="num">Chapter 9</span>Every file, line by line</h2>
+<p>Files are presented in the order the CPU meets them at runtime: vector table and startup first, then the headers they need, then the C code from <code>system_init</code> to <code>main</code>, and finally the PC-side tools. Left: the code. Right: what it means.</p>
+
+<h3 id="f-startup">9.1 <code>src/startup.S</code>: the first code that runs</h3>
+<p>This file has two jobs. It provides the <b>vector table</b>, the data the CPU and boot ROM read, and <b><code>Reset_Handler</code></b>, the code that prepares memory so that C can run. It is in assembly because, before the stack and memory are prepared, C cannot be trusted to run.</p>
+
+<h4>Part 1: assembler settings</h4>
+<div class="lines">
+<pre><code>.syntax unified
+.cpu cortex-m33
+.thumb</code></pre>
+<div>Directives (lines starting with <code>.</code>) instruct the assembler; they are not CPU instructions. <code>unified</code> selects the modern Arm syntax shared by Arm and Thumb. <code>.cpu</code> allows Cortex-M33 instructions. <code>.thumb</code> makes every following instruction Thumb.</div>
+</div>
+
+<h4>Part 2: the vector table</h4>
+<div class="lines">
+<pre><code>.section .isr_vector, "a", %progbits
+.balign 1024
+.global __Vectors
+.type __Vectors, %object
+__Vectors:</code></pre>
+<div>Start a section named <code>.isr_vector</code> (the linker script puts it at address 0). <code>"a"</code> = allocatable (occupies memory); <code>%progbits</code> = contains real bytes. <b><code>.balign 1024</code></b>: VTOR requires the table to be aligned to its size rounded up to a power of two. 172 × 4 = 688 bytes → 1024. <code>.global</code> makes the label visible to other files and the linker; <code>%object</code> says it is data, not a function.</div>
+<pre><code>    .word __StackTop
+    .word Reset_Handler</code></pre>
+<div><code>.word</code> emits one 32-bit value. Entry 0 = initial stack pointer <code>0x20038000</code> (from the linker script). Entry 1 = address of <code>Reset_Handler</code>; the assembler adds the Thumb bit automatically → <code>0x401</code>.</div>
+<pre><code>    .word NMI_Handler
+    .word HardFault_Handler
+    .word MemManage_Handler
+    .word BusFault_Handler
+    .word UsageFault_Handler
+    .word SecureFault_Handler</code></pre>
+<div>Exceptions 2–7. All are weak aliases of <code>Default_Handler</code> (Part 5), so a fault stops in a known place.</div>
+<pre><code>    .word __image_size       /* 0x20 */
+    .word 0                  /* 0x24 */
+    .word 0                  /* 0x28 */</code></pre>
+<div><b>NXP-specific.</b> Arm reserves vector slots 8–10, so NXP's boot ROM uses them as an <b>image header</b>: <code>0x20</code> = image length (<code>0x714</code>); <code>0x24</code> = image type, 0 = plain image with no CRC; <code>0x28</code> = CRC or extended-header pointer, unused for type 0. A different vendor's chip would use these words differently or not at all.</div>
+<pre><code>    .word SVC_Handler
+    .word DebugMon_Handler
+    .word 0                  /* 0x34 */
+    .word PendSV_Handler
+    .word SysTick_Handler</code></pre>
+<div>Exceptions 11 and 12, then reserved slot 13, which NXP uses as the image <b>load address</b>: 0 means "execute in place from internal flash". Then PendSV (14) and SysTick (15). <code>SysTick_Handler</code> resolves to our real C function.</div>
+<pre><code>#define IRQ_ENTRY(handler) .word handler
+#include "irq_handlers.def"
+#undef IRQ_ENTRY
+.size __Vectors, . - __Vectors</code></pre>
+<div>The 156 peripheral vectors. Instead of typing 156 <code>.word</code> lines, we define <code>IRQ_ENTRY(x)</code> to mean <code>.word x</code> and include the list. The preprocessor expands every <code>IRQ_ENTRY(GPIO40_IRQHandler)</code> into <code>.word GPIO40_IRQHandler</code>. <code>.size</code> records the length (688 bytes) for the ELF and the linker's <code>ASSERT</code>.</div>
+</div>
+
+<h4>Part 3: Reset_Handler, preparing the machine</h4>
+<div class="lines">
+<pre><code>.section .text.Reset_Handler, "ax", %progbits
+.balign 4
+.global Reset_Handler
+.type Reset_Handler, %function
+.thumb_func
+Reset_Handler:
+    cpsid i</code></pre>
+<div>A code section (<code>"ax"</code> = allocatable and executable), whose name starts with <code>.text</code> so the linker places it in <code>.text</code>. <code>%function</code> and <code>.thumb_func</code> make the address used by others odd (Thumb). First instruction: <b><code>cpsid i</code></b>, which blocks interrupts. The boot ROM or a debugger may have left something enabled, and we are not ready for interrupts.</div>
+<pre><code>    ldr r0, =0x40000E44
+    movs r1, #0
+    str r1, [r0]
+    dsb</code></pre>
+<div>Disable SRAM ECC by writing 0 to SYSCON offset <code>0xE44</code>. When ECC (error-correcting code) is enabled on this chip, part of the RAM is used for check bits, and the usable RAM region is smaller. NXP's own startup turns it off to expose the full 224 KiB. It must happen <b>before</b> anything uses the stack, because our stack sits at the very top of that RAM. <code>ldr r0, =value</code> is a pseudo-instruction: "load this 32-bit constant", which the assembler stores in a nearby <b>literal pool</b>. <code>dsb</code> makes sure the write has finished.</div>
+<pre><code>    ldr r0, =__StackTop
+    msr msp, r0
+    ldr r0, =__StackLimit
+    msr msplim, r0</code></pre>
+<div>Set the main stack pointer explicitly. The hardware already loaded it from vector 0, but the boot ROM hands over to us and may not have done so in the same way. Then set <b>MSPLIM</b> (Armv8-M only): if the stack ever grows below <code>0x20037000</code>, the CPU raises a fault instead of silently overwriting <code>.bss</code>.</div>
+<pre><code>    ldr r0, =0xE000ED08     /* SCB VTOR */
+    ldr r1, =__Vectors
+    str r1, [r0]
+    dsb
+    isb</code></pre>
+<div>Point VTOR at our table (address 0). After the boot ROM ran, VTOR may still point at the ROM's own table. From now on, every exception uses our handlers. <code>dsb</code> + <code>isb</code> ensure the change takes effect before the next instruction.</div>
+<pre><code>    ldr r0, =__data_load
+    ldr r1, =__data_start
+    ldr r2, =__data_end
+1:
+    cmp r1, r2
+    bhs 2f
+    ldr r3, [r0], #4
+    str r3, [r1], #4
+    b 1b</code></pre>
+<div><b>Copy <code>.data</code> from flash to RAM.</b> r0 = source (LMA), r1 = destination (VMA), r2 = end. <code>1:</code> is a <b>local label</b>: <code>1b</code> means "label 1, searching backwards", and <code>2f</code> means "label 2, searching forwards". Loop: compare destination with end; <code>bhs</code> (branch if higher or same, unsigned ≥) exits when done. <code>ldr r3, [r0], #4</code> loads a word from r0 and then adds 4 to r0 (<b>post-indexed</b>); <code>str</code> stores it the same way. For our build this loop runs exactly once (4 bytes: the value 100).</div>
+<pre><code>2:
+    ldr r1, =__bss_start
+    ldr r2, =__bss_end
+    movs r3, #0
+3:
+    cmp r1, r2
+    bhs 4f
+    str r3, [r1], #4
+    b 3b</code></pre>
+<div><b>Clear <code>.bss</code> to zero</b>, word by word, from <code>0x20000004</code> to <code>0x20000014</code> (4 words). The C language promises that <code>volatile uint32_t g_milliseconds;</code> starts at 0. This loop keeps that promise; RAM does not do it by itself.</div>
+<pre><code>4:
+    bl system_init
+    bl main
+    b Default_Handler
+.size Reset_Handler, . - Reset_Handler
+.ltorg</code></pre>
+<div>Memory is ready, so C may run. <code>bl</code> = branch with link: call a function, storing the return address in LR. First the chip setup, then <code>main</code>. <code>main</code> never returns, but if it did, we stop in <code>Default_Handler</code> rather than run off into random flash. <code>.ltorg</code> places the literal pool (the constants used by <code>ldr rX, =…</code>) here.</div>
+</div>
+
+<h4>Part 4: Default_Handler, a safe place to stop</h4>
+<div class="lines">
+<pre><code>Default_Handler:
+    cpsid i
+    mrs r0, ipsr
+    ldr r1, =g_fault_exception
+    str r0, [r1]
+5:
+    b 5b</code></pre>
+<div>Any unexpected exception arrives here. Block interrupts, read <b>IPSR</b> (the current exception number) and save it in the C variable <code>g_fault_exception</code>, so you can read it in GDB: 3 = HardFault, 15 = SysTick, and any value of 16 or more is peripheral IRQ (value − 16). For example, 41 means IRQ 25, <code>GPIO40_IRQHandler</code>. Then loop forever. It uses no stack, because the stack might be the very thing that broke. There is no <code>bkpt</code> instruction, because without a debugger attached a <code>bkpt</code> would itself cause a HardFault.</div>
+</div>
+
+<h4>Part 5: weak default names</h4>
+<div class="lines">
+<pre><code>.macro WEAK_DEFAULT name
+    .weak \name
+    .thumb_set \name, Default_Handler
+.endm
+WEAK_DEFAULT NMI_Handler
+…
+WEAK_DEFAULT SysTick_Handler
+#define IRQ_ENTRY(handler) WEAK_DEFAULT handler
+#include "irq_handlers.def"
+#undef IRQ_ENTRY</code></pre>
+<div>An assembler <b>macro</b> that, for a given name, declares it <code>.weak</code> and makes it an alias (with the Thumb bit) of <code>Default_Handler</code>. It is applied to all 10 core handlers and, by including the list a <i>second</i> time with a different <code>IRQ_ENTRY</code> meaning, to all 156 IRQ handlers. Result: writing a C function named e.g. <code>void GPIO40_IRQHandler(void)</code> anywhere automatically replaces the default in the vector table. No table edit is needed.</div>
+<pre><code>.section .note.GNU-stack, "", %progbits</code></pre>
+<div>An empty marker section that tells the linker this object does not need an executable stack, matching the C files and avoiding a warning.</div>
+</div>
+
+<h3 id="f-def">9.2 <code>include/irq_handlers.def</code>: the interrupt list</h3>
+<pre><code>IRQ_ENTRY(OR_IRQHandler)          <span class="c">/* IRQ 0 */</span>
+IRQ_ENTRY(EDMA_0_CH0_IRQHandler)  <span class="c">/* IRQ 1 */</span>
+…
+IRQ_ENTRY(GPIO40_IRQHandler)      <span class="c">/* IRQ 25 */</span>
+…
+IRQ_ENTRY(LP_FLEXCOMM4_IRQHandler) <span class="c">/* IRQ 39 */</span>
+…</code></pre>
+<p>156 lines in exactly the order of NXP's <code>startup_MCXN236.S</code>. The position <i>is</i> the IRQ number, so <b>reserved slots must stay</b> (<code>Reserved49_IRQHandler</code> and so on): deleting one would shift every later interrupt to the wrong handler.</p>
+<p>The file has no meaning by itself. It is an <b>X-macro</b>: whoever includes it first defines what <code>IRQ_ENTRY(name)</code> should become. <code>startup.S</code> includes it twice, once to make table entries and once to make weak aliases, so the list can never get out of step with itself. The <code>.def</code> extension signals "not a normal header".</p>
+
+<h3 id="f-regs">9.3 <code>include/mcxn236_regs.h</code>: the chip's register map</h3>
+<p>This header gives a readable name to every hardware register the project touches. It is deliberately small: only what is used, each value checked against NXP's <code>MCXN236.h</code>. (The SDK header defines thousands of registers as C structs. We use plain address macros so you can see every address.)</p>
+<div class="lines">
+<pre><code>#ifndef MCXN236_REGS_H
+#define MCXN236_REGS_H
+#include &lt;stdint.h&gt;
+…
+#endif</code></pre>
+<div>An <b>include guard</b>: if the header is included twice, the second copy is skipped. Every header in the project has one.</div>
+<pre><code>#define REG32(address) (*(volatile uint32_t *)(uintptr_t)(address))
+#define BIT(number) (UINT32_C(1) &lt;&lt; (number))</code></pre>
+<div>The two building blocks from chapter 2: "the 32-bit volatile thing at this address" and "a mask with bit <i>n</i> set".</div>
+<pre><code>#define SYSCON_BASE UINT32_C(0x40000000)
+#define SYSCON_PRESETCTRLCLR0 REG32(SYSCON_BASE + 0x140U)
+#define SYSCON_AHBCLKCTRL0    REG32(SYSCON_BASE + 0x200U)
+#define SYSCON_AHBCLKCTRL2    REG32(SYSCON_BASE + 0x208U)
+#define SYSCON_AHBCLKCTRLSET0 REG32(SYSCON_BASE + 0x220U)
+#define SYSCON_AHBCLKCTRLSET2 REG32(SYSCON_BASE + 0x228U)
+#define SYSCON_AHBCLKDIV      REG32(SYSCON_BASE + 0x380U)
+#define SYSCON_PORT4_MASK BIT(17)
+#define SYSCON_GPIO4_MASK BIT(23)
+#define SYSCON_SCG_MASK   BIT(26)
+#define SYSCON_GDET_MASK  BIT(29)</code></pre>
+<div><b>SYSCON</b> (system configuration) controls chip-wide things. Every register is <i>base + offset</i>.
+<ul>
+<li><b>AHBCLKCTRL</b><i>n</i>: one bit per peripheral, 1 = its clock runs. A peripheral without a clock ignores writes and returns junk on reads, so <b>"enable the clock first" is rule #1 of every driver</b>.</li>
+<li><b>AHBCLKCTRLSET</b><i>n</i>: writing 1s <i>sets</i> those bits, and 0 bits are ignored. That makes the change atomic, with no read-modify-write that an interrupt could disturb.</li>
+<li><b>PRESETCTRLCLR0</b>: writing 1 <i>clears</i> the reset bit, which releases the peripheral from reset.</li>
+<li><b>AHBCLKDIV</b>: divider from the main clock to the CPU/bus clock.</li>
+</ul>
+The <code>_MASK</code> values are the bit positions of PORT4, GPIO4 (in register 0), SCG and GDET (in register 2).</div>
+<pre><code>#define GPIO4_BASE UINT32_C(0x4009E000)
+#define GPIO4_PDOR REG32(GPIO4_BASE + 0x40U)
+#define GPIO4_PSOR REG32(GPIO4_BASE + 0x44U)
+#define GPIO4_PCOR REG32(GPIO4_BASE + 0x48U)
+#define GPIO4_PTOR REG32(GPIO4_BASE + 0x4CU)
+#define GPIO4_PDDR REG32(GPIO4_BASE + 0x54U)</code></pre>
+<div>GPIO port 4. Bit <i>n</i> of each register controls pin <i>n</i>.
+<ul><li><b>PDOR</b> Data Output: the current output levels (read to inspect).</li>
+<li><b>PSOR</b> Set Output: write 1 → that pin goes high.</li>
+<li><b>PCOR</b> Clear Output: write 1 → that pin goes low.</li>
+<li><b>PTOR</b> Toggle Output: write 1 → that pin flips.</li>
+<li><b>PDDR</b> Data Direction: 1 = output, 0 = input.</li></ul>
+PSOR/PCOR/PTOR are <i>write-only command</i> registers: they change only the pins you name, without touching other pins on the same port.</div>
+<pre><code>#define PORT4_BASE UINT32_C(0x4011A000)
+#define PORT4_PCR(pin) REG32(PORT4_BASE + 0x80U + (4U * (pin)))
+#define PORT_PCR_GPIO UINT32_C(0)
+#define PORT_PCR_IBE BIT(12)</code></pre>
+<div>Port 4's Pin Control Registers start at offset <code>0x80</code>, one word per pin: PCR18 is at <code>0x4011A000 + 0x80 + 72 = 0x4011A0C8</code>. A macro <i>with a parameter</i> calculates the address. Field <b>MUX</b> (bits 11–8) selects the function; 0 (ALT0) is GPIO on this chip. <b>IBE</b> (bit 12) enables the pin's input buffer, so the pin's actual level can be read back. NXP's own LED example sets it too.</div>
+<pre><code>#define SCG_BASE UINT32_C(0x40044000)
+#define SCG_CSR     REG32(SCG_BASE + 0x10U)
+#define SCG_RCCR    REG32(SCG_BASE + 0x14U)
+#define SCG_SIRCCSR REG32(SCG_BASE + 0x200U)
+#define SCG_SCS_MASK (UINT32_C(0xF) &lt;&lt; 24)
+#define SCG_SCS_SIRC (UINT32_C(2) &lt;&lt; 24)
+#define SCG_SIRC_VALID BIT(24)</code></pre>
+<div><b>SCG</b> (System Clock Generator) chooses the main clock source.
+<ul><li><b>RCCR</b> Run Clock Control: you <i>request</i> a source here (field SCS, bits 27–24).</li>
+<li><b>CSR</b> Clock Status: shows which source is <i>actually</i> in use, in the same field.</li>
+<li><b>SIRCCSR</b>: status of SIRC, the "slow internal RC" oscillator, also called FRO12M (12 MHz). Bit 24 = VALID.</li></ul>
+Source code 2 means SIRC.</div>
+<pre><code>#define ITRC_BASE UINT32_C(0x40026000)
+#define ITRC_RESET_SEL(index) …
+#define SPC_ACTIVE_CFG …
+#define SPC_GLITCH_DETECT_SC …
+#define GDET0_ENABLE …
+#define GDET1_ENABLE …</code></pre>
+<div>Registers for the development glitch-detector sequence (section 9.5). <b>GDET</b> = glitch detectors, which watch for sudden supply disturbances, a hacking technique. <b>ITRC</b> = Intrusion and Tamper Response Controller, which can turn such events into resets. <b>SPC</b> = System Power Controller.</div>
+<pre><code>#define SYSTICK_CTRL  REG32(UINT32_C(0xE000E010))
+#define SYSTICK_LOAD  REG32(UINT32_C(0xE000E014))
+#define SYSTICK_VAL   REG32(UINT32_C(0xE000E018))
+#define SYSTICK_ENABLE BIT(0)
+#define SYSTICK_TICKINT BIT(1)
+#define SYSTICK_CPU_CLOCK BIT(2)
+#define SCB_ICSR  REG32(UINT32_C(0xE000ED04))
+#define SCB_SHPR3 REG32(UINT32_C(0xE000ED20))
+#define NVIC_ICER(index) REG32(UINT32_C(0xE000E180) + (4U * (index)))
+#define NVIC_ICPR(index) REG32(UINT32_C(0xE000E280) + (4U * (index)))</code></pre>
+<div><b>Arm core</b> registers. These addresses are the same on every Cortex-M33 from every vendor. SysTick control/reload/current value; SCB interrupt control state and system handler priority 3 (whose top byte is SysTick's priority); NVIC clear-enable and clear-pending arrays (32 IRQs per word).</div>
+<pre><code>static inline void cpu_sync(void)
+{ __asm volatile ("dsb\nisb" ::: "memory"); }
+static inline void cpu_enable_interrupts(void)
+{ __asm volatile ("cpsie i" ::: "memory"); }
+static inline void cpu_wait_for_interrupt(void)
+{ __asm volatile ("wfi" ::: "memory"); }</code></pre>
+<div><b>Inline assembly</b>: C has no keyword for <code>dsb</code> or <code>wfi</code>, so we embed the instruction. <code>volatile</code> forbids the compiler from removing or moving it. The <code>"memory"</code> <b>clobber</b> tells the compiler that memory may have changed, so it must not keep values cached in registers across this point. <code>static inline</code>: each file gets its own copy, usually inlined to a single instruction.</div>
+</div>
+
+<h3 id="f-board">9.4 <code>include/board.h</code>: facts about this board</h3>
+<div class="lines">
+<pre><code>#define BOARD_CORE_CLOCK_HZ UINT32_C(12000000)</code></pre>
+<div>The CPU clock frequency we select: 12 MHz. <code>systick.c</code> uses it to compute the 1 ms reload. If you ever change the clock in <code>system.c</code>, this number must change too.</div>
+<pre><code>#define LED_RED_PIN   18U
+#define LED_GREEN_PIN 19U
+#define LED_BLUE_PIN  17U
+#define LED_RED   (UINT32_C(1) &lt;&lt; LED_RED_PIN)
+#define LED_GREEN (UINT32_C(1) &lt;&lt; LED_GREEN_PIN)
+#define LED_BLUE  (UINT32_C(1) &lt;&lt; LED_BLUE_PIN)
+#define LED_ALL   (LED_RED | LED_GREEN | LED_BLUE)</code></pre>
+<div>Which GPIO4 pins carry which colour (from the schematic and NXP's <code>board.h</code>), and the matching masks. <code>LED_ALL = 0x000E0000</code>. Combining masks with <code>|</code> lets one call light several colours: <code>led_write(LED_RED | LED_BLUE)</code> = magenta.</div>
+<pre><code>void system_init(void);
+void led_init(void);
+void led_write(uint32_t on_mask);
+void systick_init(void);
+void delay_ms(uint32_t milliseconds);
+void SysTick_Handler(void);
+int main(void);</code></pre>
+<div><b>Prototypes</b>: declarations that tell every file a function exists and what it takes and returns. With <code>-Wmissing-prototypes</code>, defining a global function without one is an error. This keeps files honest about their interfaces.</div>
+<pre><code>extern volatile uint32_t g_startup_status;
+extern volatile uint32_t g_fault_exception;
+extern volatile uint32_t g_milliseconds;
+extern volatile uint32_t g_blink_period_ms;
+extern volatile uint32_t g_completed_cycles;</code></pre>
+<div><code>extern</code> = "this variable is defined in some other file". The definitions (which allocate the memory) are in the <code>.c</code> files. The <code>g_</code> prefix marks globals; they are what you inspect in GDB.</div>
+</div>
+
+<h3 id="f-system">9.5 <code>src/system.c</code>: chip setup and the clock</h3>
+<p>Called from <code>Reset_Handler</code> before <code>main</code>. It puts the chip into a known state, no matter what ran before (the boot ROM, a previous program, a debugger).</p>
+<div class="lines">
+<pre><code>volatile uint32_t g_startup_status;
+volatile uint32_t g_fault_exception;</code></pre>
+<div>Definitions (in <code>.bss</code>, so they start at 0). <code>g_startup_status</code> is a breadcrumb: an error code if setup fails, <code>0x600D0001</code> ("GOOD") if it succeeds.</div>
+<pre><code>static void wait_for_bits(volatile uint32_t *reg, uint32_t mask,
+                          uint32_t expected, uint32_t error_code)
+{
+    for (uint32_t attempt = 0U; attempt &lt; UINT32_C(1000000); ++attempt) {
+        if ((*reg &amp; mask) == expected) {
+            return;
+        }
+    }
+    g_startup_status = error_code;
+    for (;;) {
+        __asm volatile ("nop");
+    }
+}</code></pre>
+<div>A helper that polls a register until <code>(value &amp; mask) == expected</code>. Hardware often needs time (an oscillator starting, a clock switching), so you must <b>wait for the status bit, never assume</b>. It gives up after one million tries, which is far longer than needed. Then it records which wait failed and stops forever, so GDB shows exactly where it hung instead of a mysterious freeze. <code>static</code> makes the function private to this file. The <code>nop</code> keeps the loop from being optimised into nothing.</div>
+<pre><code>static void development_glitch_detector_init(void)
+{
+    SYSCON_AHBCLKCTRLSET2 = SYSCON_GDET_MASK;
+    (void)SYSCON_AHBCLKCTRL2;
+    for (…index &lt; 2U…) {
+        ITRC_RESET_SEL(index) =
+            (ITRC_RESET_SEL(index) &amp; ~ITRC_IN9_MASK) | ITRC_IN9_DISABLED;
+    }
+    SPC_ACTIVE_CFG |= SPC_GLITCH_DISABLE;
+    SPC_GLITCH_DETECT_SC &amp;= ~SPC_GLITCH_LOCK;
+    SPC_GLITCH_DETECT_SC = UINT32_C(0x3C);
+    SPC_GLITCH_DETECT_SC |= SPC_GLITCH_LOCK;
+    for (…) { … ITRC_IN0 … }
+    GDET0_ENABLE = 0U;
+    GDET1_ENABLE = 0U;
+}</code></pre>
+<div>Adapted from NXP's <code>system_MCXN236.c</code> (hence the BSD licence notice at the top of the file). It enables the GDET clock, tells the ITRC not to turn two glitch-related inputs into resets, configures the SPC's glitch detector (unlock → write NXP's value <code>0x3C</code> → lock), and disables both glitch detectors. Why: during development, changing clocks or voltages could look like an attack and reset the chip unexpectedly. These are ordinary <b>volatile registers</b> that reset to defaults at the next reset. This is <b>not</b> security provisioning: no fuses or CMPA/CFPA settings are changed. The line <code>(void)SYSCON_AHBCLKCTRL2;</code> reads the register back and discards the value, which guarantees the clock-enable write has completed before the peripheral is used.</div>
+<pre><code>void system_init(void)
+{
+    SYSTICK_CTRL = 0U;
+    SCB_ICSR = BIT(25) | BIT(27);
+    for (uint32_t index = 0U; index &lt; 5U; ++index) {
+        NVIC_ICER(index) = UINT32_MAX;
+        NVIC_ICPR(index) = UINT32_MAX;
+    }</code></pre>
+<div><b>Clean up inherited interrupt state.</b> Stop SysTick in case something left it running. In ICSR, bit 25 (PENDSTCLR) clears a pending SysTick and bit 27 (PENDSVCLR) clears a pending PendSV. Then disable and un-pend all external IRQs: 5 words × 32 = 160 ≥ 156 IRQs. Writing all 1s (<code>UINT32_MAX</code>) to a "clear" register clears everything.</div>
+<pre><code>    development_glitch_detector_init();</code></pre>
+<div>Done before touching clocks, matching NXP's order.</div>
+<pre><code>    SYSCON_AHBCLKCTRLSET2 = SYSCON_SCG_MASK;
+    (void)SYSCON_AHBCLKCTRL2;
+    wait_for_bits(&amp;SCG_SIRCCSR, SCG_SIRC_VALID, SCG_SIRC_VALID, 0xE001U);</code></pre>
+<div>Enable the SCG's own register clock, read back, then wait until the 12 MHz SIRC reports VALID. Error <code>0xE001</code> if it never does. (<code>&amp;SCG_SIRCCSR</code> takes the address of the register, because the macro is a dereferenced pointer.)</div>
+<pre><code>    SCG_RCCR = (SCG_RCCR &amp; ~SCG_SCS_MASK) | SCG_SCS_SIRC;
+    wait_for_bits(&amp;SCG_CSR, SCG_SCS_MASK, SCG_SCS_SIRC, 0xE002U);</code></pre>
+<div><b>Request</b> SIRC as the main clock (read-modify-write the SCS field, keeping the other bits), then wait until the <b>status</b> register confirms the switch. Error <code>0xE002</code>. The request and status registers are separate because the switch happens in hardware some cycles later.</div>
+<pre><code>    SYSCON_AHBCLKDIV = 0U;
+    wait_for_bits(&amp;SYSCON_AHBCLKDIV, BIT(31), 0U, 0xE003U);
+    cpu_sync();
+    g_startup_status = UINT32_C(0x600D0001);
+}</code></pre>
+<div>Divider field 0 means <b>divide by 1</b> (the hardware encodes "N" as N−1), so the CPU runs at the full 12 MHz. Bit 31 (UNSTAB) is 1 while the divider is changing, so we wait for it to read 0. Error <code>0xE003</code>. The ROM's voltage and flash wait-state settings stay as they were. They are safe because we are going <i>slower</i>, not faster. Finally a barrier and the success marker.</div>
+</div>
+<div class="box note"><b>Why choose 12 MHz and not 150 MHz?</b>Running at 150 MHz needs a PLL, higher core voltage and more flash wait states, all set in the right order. Getting that wrong can crash the chip mid-switch. 12 MHz from an internal oscillator needs none of that, which makes it the right first step. PLL setup is a later exercise.</div>
+
+<h3 id="f-led">9.6 <code>src/led.c</code>: the LED driver</h3>
+<div class="lines">
+<pre><code>void led_init(void)
+{
+    const uint32_t clocks = SYSCON_PORT4_MASK | SYSCON_GPIO4_MASK;
+    SYSCON_AHBCLKCTRLSET0 = clocks;
+    (void)SYSCON_AHBCLKCTRL0;</code></pre>
+<div><b>Step 1: clocks.</b> PORT4 and GPIO4 are off after reset. Turn on both clock gates with one atomic write, then read back so the write has completed before we use them.</div>
+<pre><code>    SYSCON_PRESETCTRLCLR0 = clocks;
+    cpu_sync();</code></pre>
+<div><b>Step 2: release reset.</b> Peripherals may be held in reset. Writing 1 to their bits in PRESETCTRLCLR0 lets them run. On this chip the reset-control bits use the same positions as the clock-gate bits, so the same mask works. We only <i>release</i> reset; pulsing reset would wipe a port configuration that something else might have set.</div>
+<pre><code>    GPIO4_PDDR &amp;= ~LED_ALL;
+    GPIO4_PSOR = LED_ALL;</code></pre>
+<div><b>Step 3: preload "off".</b> Make sure the three pins are inputs, then set their output latch to 1 (high = LED off). The latch remembers this value even while the pin is still an input.</div>
+<pre><code>    PORT4_PCR(LED_RED_PIN) = PORT_PCR_GPIO | PORT_PCR_IBE;
+    PORT4_PCR(LED_GREEN_PIN) = PORT_PCR_GPIO | PORT_PCR_IBE;
+    PORT4_PCR(LED_BLUE_PIN) = PORT_PCR_GPIO | PORT_PCR_IBE;</code></pre>
+<div><b>Step 4: pin mux.</b> Route each pin to GPIO (ALT0) with the input buffer on. Writing the whole register also clears pull-up/down and drive-strength options, giving the "low drive strength" setting NXP's example uses.</div>
+<pre><code>    GPIO4_PDDR |= LED_ALL;
+}</code></pre>
+<div><b>Step 5: become outputs.</b> Because the latch already holds 1, the pins start out <i>high</i>, so the LED stays dark. Doing it in the opposite order could flash the LED for a moment at startup.</div>
+<pre><code>void led_write(uint32_t on_mask)
+{
+    on_mask &amp;= LED_ALL;
+    GPIO4_PSOR = LED_ALL &amp; ~on_mask;
+    GPIO4_PCOR = on_mask;
+}</code></pre>
+<div>The public API speaks in "on" terms; the active-low detail stays hidden here. Ignore bits that are not LEDs. Drive <b>high</b> (off) every LED not requested, then drive <b>low</b> (on) those requested. Turning off first means two colours never overlap during a change. Other GPIO4 pins are untouched because PSOR/PCOR only affect bits written as 1.</div>
+</div>
+<div class="box try"><b>Try it</b>Predict, then test in GDB: <code>call led_write(0x000A0000)</code> (pins 19 and 17). Which colour do you see? (Answer: green + blue = cyan.)</div>
+
+<h3 id="f-systick">9.7 <code>src/systick.c</code>: time</h3>
+<div class="lines">
+<pre><code>volatile uint32_t g_milliseconds;
+
+_Static_assert(BOARD_CORE_CLOCK_HZ % 1000U == 0U, "…");
+_Static_assert(BOARD_CORE_CLOCK_HZ / 1000U &lt;= 0x1000000U, "…");</code></pre>
+<div>The millisecond counter (<code>.bss</code>, starts at 0, <code>volatile</code> because the handler changes it). <b><code>_Static_assert</code></b> is a compile-time check: the build fails if the clock cannot produce an exact 1 ms tick, or if the reload would not fit in SysTick's 24 bits (maximum 16,777,216).</div>
+<pre><code>void systick_init(void)
+{
+    SYSTICK_CTRL = 0U;
+    SYSTICK_LOAD = (BOARD_CORE_CLOCK_HZ / 1000U) - 1U;
+    SYSTICK_VAL = 0U;</code></pre>
+<div>Stop the timer while configuring it. 12,000,000 / 1000 = 12,000 clocks per millisecond. The counter counts N, N−1, … 0, which is <b>N+1</b> steps, so LOAD = 12000 − 1 = <b>11999</b>. Writing any value to VAL clears the current count, so the first period is a full one.</div>
+<pre><code>    SCB_SHPR3 = (SCB_SHPR3 &amp; UINT32_C(0x00FFFFFF)) | UINT32_C(0x80000000);</code></pre>
+<div>SysTick's priority lives in the top byte (bits 31–24) of SHPR3. Set it to <code>0x80</code>, a middle priority, so future, more urgent interrupts can pre-empt it.</div>
+<pre><code>    SYSTICK_CTRL = SYSTICK_CPU_CLOCK | SYSTICK_TICKINT | SYSTICK_ENABLE;
+}</code></pre>
+<div>CTRL = 0b111 = 7: count the processor clock, raise exception 15 at zero, start. Interrupts are still globally masked (PRIMASK), so ticks wait until <code>main</code> enables them.</div>
+<pre><code>void SysTick_Handler(void)
+{
+    ++g_milliseconds;
+}</code></pre>
+<div>An ordinary C function. Because the name matches the weak symbol in the vector table, the linker puts its address in vector 15. The hardware saves and restores registers (Figure 3.2), so nothing special is needed. Handlers should be short like this.</div>
+<pre><code>void delay_ms(uint32_t milliseconds)
+{
+    const uint32_t start = g_milliseconds;
+    while ((uint32_t)(g_milliseconds - start) &lt; milliseconds) {
+        cpu_wait_for_interrupt();
+    }
+}</code></pre>
+<div>Remember the start time, then sleep (<code>wfi</code>) until enough ticks have passed. Each SysTick wakes the CPU, the loop checks again, and goes back to sleep. <b>Wrap-around safety:</b> the counter overflows after 2³² ms ≈ 49.7 days. Unsigned subtraction still gives the right elapsed time. Example: start = <code>0xFFFFFFF0</code>, now = <code>0x00000010</code> → now − start = <code>0x20</code> = 32 ms. Correct, even though "now" is numerically smaller.</div>
+</div>
+
+<h3 id="f-main">9.8 <code>src/main.c</code>: the behaviour</h3>
+<div class="lines">
+<pre><code>volatile uint32_t g_blink_period_ms = 100U;
+volatile uint32_t g_completed_cycles;</code></pre>
+<div>Two deliberate test subjects for the startup code: one with an initial value (<code>.data</code>, so it proves the flash→RAM copy works) and one without (<code>.bss</code>, so it proves zeroing works). If startup were broken, the period would be garbage. Both are <code>volatile</code> so you can change them from GDB while the program runs.</div>
+<pre><code>int main(void)
+{
+    led_init();
+    systick_init();
+    cpu_enable_interrupts();</code></pre>
+<div>Initialise drivers in dependency order (pins, then the timer), and only then allow interrupts (<code>cpsie i</code>). From this moment <code>SysTick_Handler</code> runs every 1 ms.</div>
+<pre><code>    for (;;) {
+        led_write(LED_RED);
+        delay_ms(g_blink_period_ms);
+        led_write(LED_GREEN);
+        delay_ms(g_blink_period_ms);
+        led_write(LED_BLUE);
+        delay_ms(g_blink_period_ms);
+        led_write(0U);
+        delay_ms(g_blink_period_ms);
+        ++g_completed_cycles;
+    }
+}</code></pre>
+<div>The <b>super-loop</b>: embedded programs never exit, because there is nothing to return to. Red → green → blue → off, each for one period. One cycle = 4 × period: 400 ms with the current 100 ms, 2 s with the 500 ms used in the recorded hardware session. Because <code>g_blink_period_ms</code> is re-read every time, changing it in GDB changes the speed immediately.</div>
+</div>
+
+<h3 id="f-build">9.9 <code>tools/build.py</code>: the build script</h3>
+<div class="lines">
+<pre><code>ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build"
+NAME = "frdm_mcxn236_rgb"</code></pre>
+<div>Find the project folder from the script's own location, so the build works no matter which directory you run it from. All outputs go to <code>build/</code>.</div>
+<pre><code>parser.add_argument("--toolchain-bin", type=Path,
+                    default=os.environ.get("ARM_GNU_BIN"), …)
+parser.add_argument("--clean", action="store_true", …)</code></pre>
+<div>Command-line options: where the compiler lives (or the <code>ARM_GNU_BIN</code> environment variable, or PATH), and <code>--clean</code> to delete <code>build/</code>.</div>
+<pre><code>def tool(suffix):
+    name = f"arm-none-eabi-{suffix}"
+    if args.toolchain_bin:
+        path = … / (name + (".exe" if os.name == "nt" else ""))
+        …
+    else:
+        path = shutil.which(name)</code></pre>
+<div>Locate each tool (<code>gcc</code>, <code>objcopy</code>, <code>objdump</code>, <code>size</code>, <code>nm</code>). On Windows (<code>os.name == "nt"</code>) programs end in <code>.exe</code>. <code>shutil.which</code> searches PATH, exactly like the shell does. A clear error message is raised if one is missing.</div>
+<pre><code>def run(command, output=None):
+    log.append(command)
+    print("+", " ".join(…), flush=True)
+    … subprocess.run(command, cwd=ROOT, check=True …)</code></pre>
+<div>Run one command: record it for the report, print it, run it from the project root. <code>check=True</code> turns a non-zero exit code (a compile error) into an exception, which stops the build. If <code>output</code> is given, the command's text output is saved to that file (used for <code>.lst</code>, symbols, size).</div>
+<pre><code>cpu = ["-mcpu=cortex-m33", "-mthumb", "-mfloat-abi=soft"]
+common = cpu + ["-g3", "-Og", …, "-Iinclude"]
+cflags = common + ["-std=c11", "-Wall", …]
+sources = ["src/startup.S", "src/system.c", "src/led.c",
+           "src/systick.c", "src/main.c"]</code></pre>
+<div>The flags from chapter 7, split into "for everything" and "C only". <b><code>sources</code> is the list of files to build. A new driver file must be added here</b>, or it will never be compiled.</div>
+<pre><code>for source in sources:
+    obj = "build/" + Path(source).stem + ".o"
+    flags = common if source.endswith(".S") else cflags
+    run([gcc, *flags, "-c", source, "-o", obj])</code></pre>
+<div>Compile each file separately into <code>build/&lt;name&gt;.o</code>. Assembly gets the common flags only (C warnings make no sense for it). <code>*flags</code> unpacks the list into separate arguments.</div>
+<pre><code>run([gcc, *cpu, "-nostdlib", "-nostartfiles",
+     "-Tlinker/mcxn236_flash.ld", "-Wl,--gc-sections,…",
+     f"-Wl,-Map=build/{NAME}.map", *objects, "-lgcc", "-o", elf])</code></pre>
+<div><b>The link step.</b> Chapter 8 happens here. <code>-lgcc</code> comes <i>after</i> the objects because the linker only pulls from a library what earlier inputs still need.</div>
+<pre><code>run([objcopy, "-O", "binary", "--gap-fill", "0xFF", elf, binary])
+run([objcopy, "-O", "ihex", elf, f"build/{NAME}.hex"])
+run([objdump, "-d", "-S", elf], BUILD / f"{NAME}.lst")
+symbol_text = run([nm, "-n", elf], …)</code></pre>
+<div>Produce the raw binary (gaps filled with <code>0xFF</code>, the value of erased flash), Intel HEX, a disassembly mixed with source (<code>-S</code>), and a symbol list sorted by address (<code>-n</code>).</div>
+<pre><code>checks = verify_image((ROOT / binary).read_bytes(), symbols)
+…
+report = {"compiler": version, "image": checks,
+          "validation": "compile/link and image layout only; hardware not tested", …}</code></pre>
+<div>Parse the symbol list into a dictionary, run the validator on the binary, and write <code>build_report.json</code>. The report honestly states what was <i>not</i> tested: hardware.</div>
+</div>
+
+<h3 id="f-verify">9.10 <code>tools/verify_image.py</code>: checking the bytes</h3>
+<p>The linker <code>ASSERT</code>s check the ELF. This tool checks the <b>final binary</b>, the bytes that will actually go into flash, against the rules the boot ROM and CPU expect:</p>
+<table>
+<tr><th>Check</th><th>Why it matters</th></tr>
+<tr><td>Size between <code>0x402</code> bytes and 1 MiB</td><td>Must contain the vector reservation plus code, and fit in flash.</td></tr>
+<tr><td>Word 0 (SP) inside data SRAM, 8-byte aligned</td><td>A bad SP crashes on the very first push.</td></tr>
+<tr><td>Word at <code>0x20</code> equals the file length</td><td>The boot ROM uses it; too short would cut off <code>.data</code>.</td></tr>
+<tr><td>Words <code>0x24</code>, <code>0x28</code>, <code>0x34</code> are 0</td><td>Plain type-0 image, no CRC, execute in place.</td></tr>
+<tr><td>Every handler vector odd and inside the code area</td><td>Missing Thumb bit or wild pointer = immediate fault.</td></tr>
+<tr><td>With symbols: reset and SysTick vectors match the ELF, <code>.data</code>/<code>.bss</code> inside RAM below the stack, all boundaries word-aligned, <code>.data</code> image ends exactly at the end of the file</td><td>Confirms the binary and the ELF you debug are the same program, and that the startup copy loops have correct bounds.</td></tr>
+</table>
+<p>It can also run on its own: <code>python tools/verify_image.py build/frdm_mcxn236_rgb.bin</code>.</p>
+
+<h3 id="f-tests">9.11 <code>tests/test_image.py</code>: testing the tester</h3>
+<p>How do we know the validator itself catches mistakes? The tests build a fake, valid 0x500-byte image in memory (<code>setUp</code>), then break it one way at a time and assert that <code>verify_image</code> raises the right error: bad stack value, missing Thumb bit, truncated file, a zero IRQ vector, a handler pointing outside the image, the wrong image type, too few vectors. <code>test_valid_plain_image</code> proves a correct image passes. These tests need no compiler and no board, so they run anywhere in milliseconds.</p>
+
+<h3 id="f-misc">9.12 The supporting files</h3>
+<table>
+<tr><th>File</th><th>Purpose</th></tr>
+<tr><td><code>Makefile</code></td><td><code>make</code>, <code>make clean</code>, <code>make test</code> just call the Python commands. <code>PYTHON ?= python3</code> can be overridden: <code>make PYTHON=py</code>.</td></tr>
+<tr><td><code>.vscode/tasks.json</code></td><td>"Build MCXN236" (default build task, <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">B</span>) and "Check image validator". Uses the command <code>python</code>, which must be on PATH.</td></tr>
+<tr><td><code>.gitignore</code></td><td>Keeps <code>build/</code>, Python caches, <code>.venv/</code> and <code>*.pack</code> files out of Git.</td></tr>
+<tr><td><code>AGENTS.md</code></td><td>Rules for anyone (person or AI assistant) changing the project: stay bare metal, keep both OSes working, run build + tests after changes, report compiler results separately from hardware results, never change boot or security configuration routinely.</td></tr>
+<tr><td><code>README.md</code></td><td>Entry point: what the project does, build instructions, the memory map, validation status.</td></tr>
+<tr><td><code>THIRD_PARTY_NOTICES.md</code></td><td>The BSD-3-Clause licence that NXP's adapted code requires to be kept.</td></tr>
+<tr><td><code>docs/SOURCES.md</code></td><td>Every reference, pinned to an exact commit and SHA-256, plus design decisions.</td></tr>
+<tr><td><code>docs/BRINGUP.md</code></td><td>The hardware session: flashing, GDB commands, register table, troubleshooting, and what passed.</td></tr>
+<tr><td><code>docs/TUTORIAL.html</code></td><td>The classroom lab manual.</td></tr>
+</table>
+
+<!-- ===================================================== 10 -->
+<h2 id="reset"><span class="num">Chapter 10</span>Power-on to blinking: the full timeline</h2>
+<ol class="steps">
+<li><b>Power arrives</b> (USB on J10). Internal regulators start, and the chip is held in reset until voltages are stable.</li>
+<li><b>NXP boot ROM runs.</b> It is built into the chip and cannot be changed. It checks the boot configuration and the ISP button (SW3). If SW3 is released, it looks at internal flash, reads our image header (words <code>0x20</code>, <code>0x24</code>, <code>0x28</code>, <code>0x34</code>), and accepts a type-0 plain image in the board's default, unprovisioned configuration.</li>
+<li><b>ROM hands over</b> using our vector table: SP ← <code>0x20038000</code> (word 0), PC ← <code>0x400</code> (word 1, with the Thumb bit stripped).</li>
+<li><b><code>Reset_Handler</code></b>: interrupts off → ECC off → MSP and MSPLIM → VTOR = 0 → copy <code>.data</code> (1 word) → clear <code>.bss</code> (4 words).</li>
+<li><b><code>system_init()</code></b>: stop SysTick, clear pending and enabled IRQs → glitch-detector development setup → switch to 12 MHz SIRC, divide by 1 → <code>g_startup_status = 0x600D0001</code>.</li>
+<li><b><code>main()</code> → <code>led_init()</code></b>: clocks to PORT4 and GPIO4 on, release reset, preload pins high, mux to GPIO, make outputs. LED dark.</li>
+<li><b><code>systick_init()</code></b>: LOAD = 11999, CTRL = 7. The counter runs, but the interrupt is still masked.</li>
+<li><b><code>cpu_enable_interrupts()</code></b>: <code>cpsie i</code>. Every 12,000 clocks (1 ms), SysTick fires → CPU stacks 8 registers → jumps via vector 15 to <code>SysTick_Handler</code> → <code>g_milliseconds++</code> → returns.</li>
+<li><b>Super-loop</b>: <code>led_write(LED_RED)</code> → PCOR bit 18 → pin low → red LED on. <code>delay_ms</code> sleeps with <code>wfi</code>, waking each millisecond. After the period: green, blue, off, repeat forever.</li>
+</ol>
+
+<!-- ===================================================== 11 -->
+<h2 id="outputs"><span class="num">Chapter 11</span>Reading the build outputs</h2>
+<table>
+<tr><th>File in <code>build/</code></th><th>What it is</th><th>Used for</th></tr>
+<tr><td><code>*.o</code></td><td>Object files: unlinked machine code + symbols</td><td>Input to the linker</td></tr>
+<tr><td><code>frdm_mcxn236_rgb.elf</code></td><td>Linked program with addresses, sections and full debug info</td><td><b>GDB</b> (it knows source lines and variable names)</td></tr>
+<tr><td><code>frdm_mcxn236_rgb.bin</code></td><td>Raw bytes exactly as they go into flash from address 0, with no metadata</td><td><b>Flashing</b> with <code>--base-address 0x0</code></td></tr>
+<tr><td><code>frdm_mcxn236_rgb.hex</code></td><td>Intel HEX: the same bytes as text lines that carry their own addresses and checksums</td><td>Flashing tools that prefer HEX</td></tr>
+<tr><td><code>frdm_mcxn236_rgb.map</code></td><td>Linker report: every section, address, size and source object</td><td>"Why is this here?" / "Where did my RAM go?"</td></tr>
+<tr><td><code>frdm_mcxn236_rgb.lst</code></td><td>Disassembly interleaved with C source</td><td>Seeing what the compiler really generated</td></tr>
+<tr><td><code>frdm_mcxn236_rgb.symbols.txt</code></td><td>Every symbol and its address, sorted</td><td>Quick address lookup, input to the validator</td></tr>
+<tr><td><code>frdm_mcxn236_rgb.size.txt</code></td><td>text / data / bss totals</td><td>Tracking flash and RAM usage</td></tr>
+<tr><td><code>build_report.json</code></td><td>Compiler version, check results, every command run</td><td>Lab record, reproducibility</td></tr>
+</table>
+
+<h3>Decoding the first 64 bytes of the binary</h3>
+<pre><code>offset  bytes in file    as a word   meaning
+0x00    00 80 03 20  →  0x20038000  initial SP (__StackTop)
+0x04    01 04 00 00  →  0x00000401  Reset_Handler (0x400) + Thumb bit
+0x08    81 04 00 00  →  0x00000481  NMI → Default_Handler (0x480) + Thumb bit
+0x0C…1C                0x00000481  HardFault … SecureFault → Default_Handler
+0x20    14 07 00 00  →  0x00000714  NXP image length = 1812 bytes
+0x24    00 00 00 00  →  0           image type 0 (plain)
+0x28    00 00 00 00  →  0           no CRC
+0x2C, 0x30             0x00000481  SVC, DebugMon → Default_Handler
+0x34    00 00 00 00  →  0           load address 0 (execute in place)
+0x38                   0x00000481  PendSV → Default_Handler
+0x3C    91 06 00 00  →  0x00000691  SysTick_Handler (0x690) + Thumb bit</code></pre>
+<div class="box try"><b>Try it</b><span class="pill win">Windows</span> <code>Format-Hex build\frdm_mcxn236_rgb.bin | Select-Object -First 4</code> &nbsp; <span class="pill lin">Linux</span> <code>xxd -l 64 build/frdm_mcxn236_rgb.bin</code>. Find each value from the table above. Then <code>arm-none-eabi-size build/frdm_mcxn236_rgb.elf</code>: text 1472 + data 4 = the flash content; data 4 + bss 16 = static RAM used.</div>
+
+<!-- ===================================================== 12 -->
+<h2 id="debug"><span class="num">Chapter 12</span>Flashing and debugging</h2>
+
+<h3>How a debugger can reach inside a running chip</h3>
+<figure>
+<svg viewBox="0 0 880 210" role="img" aria-label="Debug chain">
+  <defs><marker id="ar3" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#102c32"/></marker><marker id="ar3b" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 z" fill="#102c32"/></marker></defs>
+  <g font-size="13">
+  <rect x="10" y="40" width="300" height="120" rx="8" fill="#cfe0f5" stroke="#102c32"/><text x="160" y="62" text-anchor="middle" font-weight="700">Your PC</text>
+  <rect x="25" y="75" width="120" height="70" rx="5" fill="#fff" stroke="#102c32"/><text x="85" y="102" text-anchor="middle" font-weight="700">GDB</text><text x="85" y="122" text-anchor="middle" font-size="11">reads the .elf</text>
+  <rect x="175" y="75" width="120" height="70" rx="5" fill="#fff" stroke="#102c32"/><text x="235" y="102" text-anchor="middle" font-weight="700">pyOCD</text><text x="235" y="122" text-anchor="middle" font-size="11">GDB server :3333</text>
+  <text x="160" y="178" text-anchor="middle" font-size="11">TCP, GDB remote protocol</text>
+  <rect x="380" y="60" width="170" height="80" rx="8" fill="#e4aa57" stroke="#102c32"/><text x="465" y="92" text-anchor="middle" font-weight="700">MCU-Link probe</text><text x="465" y="112" text-anchor="middle" font-size="11">CMSIS-DAP firmware</text>
+  <rect x="620" y="40" width="250" height="120" rx="8" fill="#102c32"/><text x="745" y="65" text-anchor="middle" fill="#fff" font-weight="700">MCXN236</text>
+  <text x="745" y="90" text-anchor="middle" fill="#cfe0df" font-size="12">Debug Access Port (DAP)</text>
+  <text x="745" y="110" text-anchor="middle" fill="#cfe0df" font-size="12">halt · step · breakpoints (FPB)</text>
+  <text x="745" y="130" text-anchor="middle" fill="#cfe0df" font-size="12">read/write any address</text>
+  <text x="345" y="90" text-anchor="middle" font-size="11">USB</text>
+  <text x="585" y="90" text-anchor="middle" font-size="11">SWD</text>
+  <text x="585" y="128" text-anchor="middle" font-size="10">SWDIO+SWCLK</text>
+  </g>
+  <g stroke="#102c32" stroke-width="2" fill="none" marker-end="url(#ar3)" marker-start="url(#ar3b)">
+  <line x1="147" y1="110" x2="173" y2="110"/><line x1="312" y1="100" x2="378" y2="100"/><line x1="552" y1="100" x2="618" y2="100"/>
+  </g>
+</svg>
+<figcaption>Figure 12.1. The debug chain. Every Cortex-M33 contains debug hardware that can stop the core and access memory over two wires.</figcaption>
+</figure>
+<ul>
+  <li><b>SWD</b> (Serial Wire Debug) is Arm's two-wire debug interface: SWDIO (data) and SWCLK (clock). The probe drives it.</li>
+  <li><b>CMSIS-DAP</b> is Arm's standard USB protocol for debug probes. MCU-Link speaks it, so generic tools like pyOCD can use it.</li>
+  <li>The chip's <b>Debug Access Port</b> lets the probe read and write any address, <i>even while the CPU is running</i>, and halt the core, step instructions and read registers.</li>
+  <li><b>Breakpoints in flash</b> use the core's <b>FPB</b> (Flash Patch and Breakpoint) unit: a few hardware comparators that halt the core when the PC reaches an address. Their number is small, so use them sparingly. <code>thbreak</code> (temporary hardware breakpoint) uses one and frees it after the first hit.</li>
+  <li><b>Flashing</b>: flash cannot be written like RAM. It must be erased in sectors and programmed in a specific sequence. pyOCD downloads a <b>flash algorithm</b> from NXP's device pack into the chip's RAM, runs it through the debug port, and streams our bytes to it.</li>
+  <li><b>GDB</b> is the user interface: it reads the <code>.elf</code>, so it knows that address <code>0x20000000</code> is <code>g_blink_period_ms</code> and that <code>0x650</code> is line 22 of <code>led.c</code>. It sends low-level requests ("read 4 bytes at …") to pyOCD over TCP port 3333.</li>
+</ul>
+
+<h3>Flash, then confirm every byte</h3>
+<pre><code>pyocd load --target mcxn236vdf --erase sector -O auto_unlock=false --base-address 0x0 build/frdm_mcxn236_rgb.bin
+pyocd commander --target mcxn236vdf --connect attach -O auto_unlock=false -c 'compare 0x0 build/frdm_mcxn236_rgb.bin'</code></pre>
+<ul>
+  <li><code>--erase sector</code>: erase only the sectors we write, not the whole chip.</li>
+  <li><code>-O auto_unlock=false</code>: never let the tool "unlock" a protected chip automatically. Unlocking can mass-erase and change security state, so it must stay a deliberate human decision.</li>
+  <li><code>--base-address 0x0</code>: a <code>.bin</code> has no addresses inside, so we say where it goes.</li>
+  <li><code>compare</code> reads flash back and checks it byte for byte against the file.</li>
+</ul>
+<p>Then press <b>SW1</b>. Finally, unplug USB, wait, plug in again, and confirm it still runs <b>without any debugger</b>. That is the real proof that boot works (the cold-boot test in <code>docs/BRINGUP.md</code>).</p>
+
+<h3>A first GDB session</h3>
+<pre><code><span class="c"># terminal 1</span>
+pyocd gdbserver --target mcxn236vdf --port 3333
+
+<span class="c"># terminal 2, in the project folder</span>
+arm-none-eabi-gdb build/frdm_mcxn236_rgb.elf     <span class="c"># or gdb-multiarch on Linux</span>
+(gdb) target remote localhost:3333    <span class="c"># connect to pyOCD</span>
+(gdb) monitor reset halt              <span class="c"># reset the chip and stop at the first instruction</span>
+(gdb) info registers pc sp            <span class="c"># expect pc ≈ ROM or 0x400, sp = 0x20038000</span>
+(gdb) thbreak main
+(gdb) continue                        <span class="c"># runs startup + system_init, stops at main</span>
+(gdb) p/x g_startup_status            <span class="c"># 0x600d0001</span>
+(gdb) p g_blink_period_ms             <span class="c"># 100: proves the .data copy worked</span>
+(gdb) p g_completed_cycles            <span class="c"># 0: proves .bss clearing worked</span>
+(gdb) x/16wx 0x00000000               <span class="c"># the vector table, as in chapter 11</span>
+(gdb) x/wx 0xE000ED08                 <span class="c"># VTOR = 0</span>
+(gdb) next                            <span class="c"># run led_init() as one step</span>
+(gdb) x/wx 0x4009E054                 <span class="c"># GPIO4 PDDR: bits 17-19 set = 0x000e0000</span>
+(gdb) continue                        <span class="c"># LED cycles; press Ctrl+C to halt again</span>
+(gdb) p g_milliseconds                <span class="c"># has advanced</span>
+(gdb) set variable g_blink_period_ms = 1000
+(gdb) continue                        <span class="c"># now slower</span></code></pre>
+
+<h3>GDB cheat sheet</h3>
+<table>
+<tr><th>Command</th><th>Does</th></tr>
+<tr><td><code>break led_write</code> / <code>thbreak file.c:NN</code></td><td>Stop at a function / line (temporary hardware breakpoint).</td></tr>
+<tr><td><code>continue</code> (<code>c</code>), <span class="kbd">Ctrl</span>+<span class="kbd">C</span></td><td>Run; interrupt a running target.</td></tr>
+<tr><td><code>next</code> (<code>n</code>) / <code>step</code> (<code>s</code>)</td><td>Next C line, stepping over / into calls.</td></tr>
+<tr><td><code>stepi</code> (<code>si</code>), <code>x/6i $pc</code></td><td>One machine instruction; show the next 6 instructions.</td></tr>
+<tr><td><code>info registers</code>, <code>p $sp</code></td><td>Core registers.</td></tr>
+<tr><td><code>p var</code>, <code>p/x var</code></td><td>Print a variable (in hex with <code>/x</code>).</td></tr>
+<tr><td><code>x/4wx ADDRESS</code></td><td>Examine 4 words at an address in hex: any register, any RAM.</td></tr>
+<tr><td><code>set variable v = 5</code>, <code>set {int}0x4009E048 = 0x40000</code></td><td>Change a variable / write a hardware register directly (here: PCOR bit 18 → red on).</td></tr>
+<tr><td><code>bt</code></td><td>Backtrace: who called whom.</td></tr>
+<tr><td><code>monitor reset halt</code></td><td>A pyOCD command passed through GDB.</td></tr>
+</table>
+
+<h3>When it does not work</h3>
+<table>
+<tr><th>Observation</th><th>Look at</th></tr>
+<tr><td>No probe found</td><td>Cable in J10, data-capable cable, drivers, MCU-Link firmware.</td></tr>
+<tr><td>No matching target</td><td>Device pack installed? Exact name from <code>pyocd list --targets</code>.</td></tr>
+<tr><td>PC stays in ROM, app never starts</td><td>SW3 held? Flash contents (<code>compare</code>), header words at 0x20–0x34, board boot configuration.</td></tr>
+<tr><td><code>g_startup_status</code> = <code>0xE001</code> / <code>0xE002</code> / <code>0xE003</code></td><td>SIRC not valid / clock switch did not complete / divider not stable.</td></tr>
+<tr><td><code>g_fault_exception</code> = 3</td><td>HardFault. Read CFSR <code>0xE000ED28</code> and HFSR <code>0xE000ED2C</code>, plus MMFAR <code>0xE000ED34</code> and BFAR <code>0xE000ED38</code> for the faulting address.</td></tr>
+<tr><td><code>g_fault_exception</code> ≥ 16</td><td>An interrupt with no handler fired: IRQ number = value − 16. Look it up in <code>irq_handlers.def</code>.</td></tr>
+<tr><td>First colour stays, never changes</td><td>SysTick LOAD/CTRL, PRIMASK still set, vector 15, does <code>g_milliseconds</code> advance?</td></tr>
+<tr><td>Counters advance but LED dark</td><td>PCR mux, clock gates (AHBCLKCTRL0 bits 17 and 23), PDDR, active-low logic.</td></tr>
+</table>
+<div class="box warn"><b>Do not "fix" boot problems by jumping</b>Setting <code>$pc = main</code> in GDB skips the startup you are trying to test. If something fails, find the first broken step instead. Also never change boot configuration, CMPA/CFPA or fuses as a casual fix. Those can make the board permanently unusable for this lesson.</div>
+
+<!-- ===================================================== 13 -->
+<h2 id="port"><span class="num">Chapter 13</span>Porting to another microcontroller</h2>
+<p>Using the layers from chapter 3: <b>architecture-level</b> things change only if the Arm core changes; <b>device-level</b> things change for every new chip; <b>board-level</b> things change for every new board.</p>
+<table>
+<tr><th>What</th><th>Where</th><th>Layer</th><th>Changes when…</th></tr>
+<tr><td><code>-mcpu</code>, <code>-mfloat-abi</code></td><td><code>build.py</code></td><td>Core</td><td>The core differs (M0+, M4, M7, M55…), or you want the FPU (<code>-mfloat-abi=hard -mfpu=…</code>, plus enabling CP10/CP11 in <code>CPACR</code> at startup).</td></tr>
+<tr><td>Startup instructions (<code>msplim</code>, post-indexed <code>ldr</code>)</td><td><code>startup.S</code></td><td>Architecture</td><td>Moving to Armv6-M (M0/M0+) or Armv7-M (M3/M4/M7), where some instructions or registers don't exist.</td></tr>
+<tr><td>Flash/RAM origin and length; stack size</td><td><code>mcxn236_flash.ld</code>; constants in <code>verify_image.py</code></td><td>Device</td><td>Always. Read the reference manual's memory map.</td></tr>
+<tr><td>Number and order of IRQs</td><td><code>irq_handlers.def</code>, linker <code>ASSERT</code>, <code>VECTOR_COUNT</code></td><td>Device</td><td>Always. Copy the order from the vendor's startup file.</td></tr>
+<tr><td>Boot header in reserved vector words</td><td><code>startup.S</code>, <code>verify_image.py</code></td><td>Device (vendor)</td><td>Different vendor (or family): the words may need to be 0, or a completely different boot structure may be needed.</td></tr>
+<tr><td>ECC, glitch detector, watchdog disable</td><td><code>startup.S</code>, <code>system.c</code></td><td>Device</td><td>Always. Each chip has its own "must do first" list. Many chips start with a <b>watchdog</b> running that must be fed or disabled.</td></tr>
+<tr><td>Clock setup</td><td><code>system.c</code>, <code>BOARD_CORE_CLOCK_HZ</code></td><td>Device</td><td>Always.</td></tr>
+<tr><td>Register addresses and bit masks</td><td><code>mcxn236_regs.h</code> (rename it)</td><td>Device</td><td>Always. GPIO and clock-gate designs differ completely between vendors.</td></tr>
+<tr><td>LED pins, polarity</td><td><code>board.h</code>, <code>led.c</code></td><td>Board</td><td>Different board, even with the same chip.</td></tr>
+<tr><td>SysTick, NVIC, SCB, VTOR addresses</td><td><code>mcxn236_regs.h</code> bottom part</td><td>Architecture</td><td><b>Never</b> for any Armv7-M/Armv8-M Cortex-M. The same code works.</td></tr>
+<tr><td>pyOCD target / flash algorithm</td><td>Commands, docs</td><td>Device</td><td>Always: install that chip's pack.</td></tr>
+</table>
+
+<h3>Example A: another Cortex-M33 chip from NXP</h3>
+<p>Same core, so the compiler flags, MSPLIM, SysTick and NVIC code all stay. You change the memory sizes in the linker script, the IRQ list (copy it from the new chip's <code>startup_*.S</code>), the register addresses, and the pins. Check in the new chip's reference manual whether the boot ROM header layout (the words at <code>0x20</code>–<code>0x34</code>) is the same. Do not assume it.</p>
+
+<h3>Example B: an STM32 with Cortex-M4 (Armv7-M)</h3>
+<ul>
+  <li><code>-mcpu=cortex-m4</code>. Armv7-M has <b>no MSPLIM</b>: remove those two lines.</li>
+  <li>Flash starts at <code>0x08000000</code> (aliased at address 0 when booting from flash). Set <code>FLASH ORIGIN = 0x08000000</code> and RAM from the datasheet.</li>
+  <li>No NXP header: vector words 7–10 and 13 must simply be 0 (reserved).</li>
+  <li>Clocks are enabled in the <b>RCC</b> peripheral (for example an <code>AHB1ENR</code> register). GPIO uses <code>MODER</code> for direction and <code>BSRR</code> for atomic set/reset, instead of PDDR/PSOR/PCOR.</li>
+  <li>Debug through ST-LINK; pyOCD or OpenOCD with the STM32 pack.</li>
+</ul>
+
+<h3>Example C: a Cortex-M0+ (Armv6-M)</h3>
+<ul>
+  <li><code>-mcpu=cortex-m0plus</code>. Only a reduced Thumb set: <b><code>ldr r3, [r0], #4</code> does not exist</b>. Rewrite the copy loop with <code>ldr r3, [r0]</code>, <code>adds r0, #4</code>, and so on, or with <code>ldm</code>/<code>stm</code>.</li>
+  <li>No MSPLIM, no hardware divide, and VTOR is optional on some chips.</li>
+  <li>Only 32 or fewer IRQs are typical, so the vector table is much shorter.</li>
+  <li>Some chips (e.g. RP2040) boot from external flash through a vendor second-stage loader. That changes the linker script completely.</li>
+</ul>
+
+<h3>Porting checklist</h3>
+<ol>
+  <li>Collect: datasheet, reference manual, core user guide, vendor SDK startup + linker + header + board files. Pin them in a <code>SOURCES.md</code>.</li>
+  <li>Linker script: memory regions, stack, vector count.</li>
+  <li>Startup: vector count and boot header; remove or adapt core-specific instructions; add the chip's "first things" (watchdog, ECC…).</li>
+  <li>Minimal <code>main</code> with an infinite loop: build, verify, step in GDB to <code>main</code>.</li>
+  <li>Registers header with the clock gate and the GPIO for one LED; then blink without a timer (busy loop).</li>
+  <li>Clock setup, then SysTick (only <code>BOARD_CORE_CLOCK_HZ</code> must change).</li>
+  <li>Update <code>verify_image.py</code> constants and tests for the new image rules.</li>
+</ol>
+
+<!-- ===================================================== 14 -->
+<h2 id="grow"><span class="num">Chapter 14</span>Adding the next drivers: which file, when</h2>
+<p>The planned milestones are switch input → GPIO interrupt → UART → timer/PWM → I²C → SPI, one driver at a time. Every new driver follows the same recipe:</p>
+<ol class="steps">
+<li><b>Read</b> the peripheral's reference-manual chapter and NXP's SDK driver and example for the board. Record the files in <code>docs/SOURCES.md</code>.</li>
+<li><b>Registers</b>: add only the needed addresses and bits to <code>include/mcxn236_regs.h</code>, with the source of each value.</li>
+<li><b>Board facts</b>: pins, polarity and which instance (for example which LP_FLEXCOMM is wired to the MCU-Link's virtual COM port) go in <code>include/board.h</code>.</li>
+<li><b>Driver</b>: a new <code>src/&lt;name&gt;.c</code> with an <code>_init</code> function that follows the order <i>clock gate → release reset → pin mux → configure → enable</i>, plus small operation functions. Prototypes go in <code>board.h</code>, or in a new <code>include/&lt;name&gt;.h</code> once <code>board.h</code> grows.</li>
+<li><b>Build</b>: add the new file to the <code>sources</code> list in <code>tools/build.py</code>.</li>
+<li><b>Interrupts</b> (if used): write a C function with the exact name from <code>irq_handlers.def</code>. The weak alias is replaced automatically. Then set its priority and enable it in the NVIC: <code>ISER</code> at <code>0xE000E100 + 4 × (n / 32)</code>, bit <code>n % 32</code>.</li>
+<li><b>Use</b> it from <code>main.c</code>; keep a <code>g_…</code> variable you can watch in GDB.</li>
+<li><b>Validate</b>: <code>python tools/build.py</code>, the tests, then hardware. Record the hardware result separately in <code>docs/BRINGUP.md</code>.</li>
+</ol>
+<table>
+<tr><th>Milestone</th><th>New / changed files</th><th>Key new idea</th></tr>
+<tr><td>Switch input</td><td><code>src/button.c</code>, <code>board.h</code> (switch pin from NXP's <code>board.h</code>), regs: GPIO data-input register</td><td>Pin as input, pull resistors in PCR, debouncing in software</td></tr>
+<tr><td>GPIO interrupt</td><td><code>button.c</code>, a handler such as <code>GPIO40_IRQHandler</code> if the switch is on port 4 (pick the one for the switch's port), regs: GPIO interrupt control, NVIC ISER</td><td>Edge detection, clearing the interrupt flag, sharing data with <code>volatile</code></td></tr>
+<tr><td>UART</td><td><code>src/uart.c</code>, regs: LP_FLEXCOMM/LPUART, SYSCON clock select and divider</td><td>Functional clocks vs bus clocks, baud-rate maths, the MCU-Link virtual COM port</td></tr>
+<tr><td>Timer / PWM</td><td><code>src/ctimer.c</code> (<code>CTIMER0_IRQHandler</code>…)</td><td>Match registers, duty cycle; dimming the LED</td></tr>
+<tr><td>I²C, SPI</td><td><code>src/i2c.c</code>, <code>src/spi.c</code></td><td>Bus protocols, open-drain pins, chip selects, timeouts</td></tr>
+</table>
+
+<!-- ===================================================== 15 -->
+<h2 id="glossary"><span class="num">Chapter 15</span>Glossary</h2>
+<dl>
+<dt>AAPCS</dt><dd>Arm Procedure Call Standard: arguments in R0–R3, result in R0, 8-byte aligned stack.</dd>
+<dt>Active low</dt><dd>A signal that does its job when the pin is 0. D13 turns on at logic 0.</dd>
+<dt>Bare metal</dt><dd>Software running directly on the hardware with no operating system.</dd>
+<dt>.bss</dt><dd>Section for zero-initialised globals; cleared by startup, takes no flash.</dd>
+<dt>Boot ROM</dt><dd>Fixed NXP code inside the chip that runs first after reset and starts your image.</dd>
+<dt>Clock gate</dt><dd>A bit that turns a peripheral's clock on or off. Off = the peripheral is dead.</dd>
+<dt>CMSIS-DAP</dt><dd>Arm's USB protocol for debug probes; MCU-Link implements it.</dd>
+<dt>Cross-compiler</dt><dd>A compiler that runs on one machine (PC) and produces code for another (Cortex-M).</dd>
+<dt>.data</dt><dd>Section for initialised globals: stored in flash (LMA), copied to RAM (VMA) at boot.</dd>
+<dt>DFP / device pack</dt><dd>Vendor package describing a chip's memory and flash algorithm for tools like pyOCD.</dd>
+<dt>dsb / isb</dt><dd>Barrier instructions: complete memory accesses / refetch instructions.</dd>
+<dt>ECC</dt><dd>Error-correcting code; protects RAM against bit flips at the cost of some capacity.</dd>
+<dt>ELF</dt><dd>Executable and Linkable Format: the linked program with sections, symbols and debug info.</dd>
+<dt>Exception / interrupt / IRQ</dt><dd>An event that diverts the CPU to a handler. IRQs are exceptions caused by peripherals.</dd>
+<dt>FPB</dt><dd>Flash Patch and Breakpoint unit: hardware breakpoints in flash.</dd>
+<dt>FRO12M / SIRC</dt><dd>The MCXN236's 12 MHz internal oscillator.</dd>
+<dt>GPIO</dt><dd>General Purpose Input/Output: software-controlled pins.</dd>
+<dt>Handler</dt><dd>The function that runs for an exception.</dd>
+<dt>IPSR</dt><dd>Part of xPSR holding the number of the exception currently running.</dd>
+<dt>Linker script</dt><dd>File telling the linker where each section goes in memory.</dd>
+<dt>Literal pool</dt><dd>Constants stored next to code, loaded by <code>ldr rX, =value</code>.</dd>
+<dt>LMA / VMA</dt><dd>Load address (where bytes are stored) / run-time address (where code expects them).</dd>
+<dt>Map file</dt><dd>The linker's placement report.</dd>
+<dt>Memory-mapped I/O</dt><dd>Controlling hardware by reading and writing addresses.</dd>
+<dt>MSP / MSPLIM</dt><dd>Main stack pointer / its lower limit (Armv8-M).</dd>
+<dt>Mux (pin multiplexer)</dt><dd>Selects which peripheral function a pin carries.</dd>
+<dt>NVIC</dt><dd>Nested Vectored Interrupt Controller: enables and prioritises IRQs.</dd>
+<dt>Object file (.o)</dt><dd>Compiled but unlinked code with symbols and no final addresses.</dd>
+<dt>Peripheral</dt><dd>Hardware block other than the CPU: GPIO, timer, UART…</dd>
+<dt>PRIMASK</dt><dd>Global interrupt mask, set by <code>cpsid i</code>.</dd>
+<dt>Register (CPU)</dt><dd>Storage inside the CPU, R0–R15 and special registers.</dd>
+<dt>Register (peripheral)</dt><dd>A memory-mapped word that controls or reports a peripheral.</dd>
+<dt>Relocation</dt><dd>The linker patching an address into code once it is known.</dd>
+<dt>SCB</dt><dd>System Control Block: VTOR, ICSR, priorities, fault status.</dd>
+<dt>Section</dt><dd>A named block of bytes (<code>.text</code>, <code>.data</code>, …) in an object or ELF file.</dd>
+<dt>SWD</dt><dd>Serial Wire Debug, Arm's two-wire debug interface.</dd>
+<dt>Symbol</dt><dd>A name for an address: a function, variable or linker-defined value.</dd>
+<dt>SysTick</dt><dd>The 24-bit down-counter timer inside every Cortex-M core.</dd>
+<dt>Thumb / Thumb bit</dt><dd>Cortex-M's instruction set; bit 0 of code addresses must be 1.</dd>
+<dt>Vector table / VTOR</dt><dd>Array of handler addresses / the register that says where it is.</dd>
+<dt>volatile</dt><dd>C keyword: every access must really happen, in order.</dd>
+<dt>Weak symbol</dt><dd>A default definition that a normal (strong) one replaces at link time.</dd>
+<dt>wfi</dt><dd>Wait For Interrupt: sleep until an interrupt arrives.</dd>
+</dl>
+
+<!-- ===================================================== 16 -->
+<h2 id="quiz"><span class="num">Chapter 16</span>Check yourself</h2>
+<details><summary>1. Why is the reset vector 0x401 when Reset_Handler is at 0x400?</summary>Bit 0 marks a Thumb address. Cortex-M only runs Thumb code; an even address in the vector table would cause a fault.</details>
+<details><summary>2. g_blink_period_ms is 100 in the C file. Where is the 100 stored when the board is unpowered?</summary>In flash at the <code>.data</code> LMA, <code>0x710</code>. Reset_Handler copies it to RAM at <code>0x20000000</code>.</details>
+<details><summary>3. What would happen if you deleted the .bss clearing loop?</summary><code>g_milliseconds</code>, <code>g_completed_cycles</code> and the status variables would start with whatever random values RAM held. The first <code>delay_ms</code> might return at once or take a very long time.</details>
+<details><summary>4. Which tool, compiler or linker, decides the address of main?</summary>The linker, following the linker script. The compiler only produces relocatable code.</details>
+<details><summary>5. Why does led_init set PSOR before setting PDDR?</summary>To preload the output latch with 1 (LED off), so that when the pins become outputs they start high, with no brief flash.</details>
+<details><summary>6. Compute the SysTick LOAD value for a 1 ms tick at 48 MHz.</summary>48,000,000 / 1000 − 1 = <b>47999</b>. It fits in 24 bits. Remember to update <code>BOARD_CORE_CLOCK_HZ</code>.</details>
+<details><summary>7. You add src/button.c but the linker says "undefined reference to button_init". Why?</summary>Most likely the file is not in the <code>sources</code> list in <code>tools/build.py</code>, so it was never compiled. (Or the function name or prototype does not match.)</details>
+<details><summary>8. g_fault_exception reads 3. What next?</summary>A HardFault. Read CFSR (<code>0xE000ED28</code>) and HFSR (<code>0xE000ED2C</code>), then MMFAR/BFAR if their VALID bits are set. Check the stacked PC to find the faulting instruction.</details>
+<details><summary>9. Why is volatile required on g_milliseconds?</summary>It is changed by the interrupt handler. Without <code>volatile</code>, the compiler could read it once into a register and loop forever in <code>delay_ms</code>.</details>
+<details><summary>10. Porting to a Cortex-M4 chip: name two lines of startup.S that must change.</summary><code>msr msplim, r0</code> (no MSPLIM on Armv7-M) and the NXP header words at 0x20/0x24/0x28/0x34, which must become 0 or that chip's own format. Also <code>.cpu cortex-m4</code>.</details>
+<details><summary>11. Why is the vector table aligned to 1024, not 4?</summary>VTOR requires alignment to the table size rounded up to a power of two: 688 bytes → 1024.</details>
+<details><summary>12. What is the difference between the .elf and the .bin?</summary>The ELF has addresses, sections, symbols and debug info (for GDB). The BIN is only the raw 1,812 bytes that go into flash from address 0 (for flashing).</details>
+<details><summary>13. Why do we hold SW3 released, and why never use auto_unlock?</summary>SW3 at reset makes the ROM enter ISP mode instead of running our app. Unlocking can mass-erase or change security state, so it must be a deliberate decision, never automatic.</details>
+
+<p class="foot">Written for the FRDM-MCXN236 bare-metal project. All register addresses and memory ranges come from the project's sources, which were checked against NXP's <code>MCXN236.h</code>, startup and linker files at the commit recorded in <code>docs/SOURCES.md</code>. When this book and the reference manual disagree, the reference manual wins. Please report the difference.</p>
+
+</main>
+</div>
+</body>
+</html>

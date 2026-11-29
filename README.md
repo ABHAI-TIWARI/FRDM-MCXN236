@@ -8,6 +8,11 @@ C library startup, or semihosting is linked into the firmware.
 **Classroom tutorial.** Open [From reset to RGB](docs/TUTORIAL.html) in a browser
 for the illustrated lesson, downloadable lab sources, exercises and bench commands.
 
+**Student textbook.** [Bare metal from zero](docs/TEXTBOOK.html) explains the
+project from no prior knowledge. It covers microcontroller and Arm Cortex-M33
+basics, installation, how the folder was designed, the compiler and linker,
+every file line by line, flashing and debugging, and porting to other MCUs.
+
 **Intended board behavior:** D13 cycles red → green → blue → off. Each state
 lasts about the number of milliseconds set in `src/main.c`. The first hardware
 session used 500 ms. The internal FRO12M/SIRC is selected explicitly.
